@@ -23,8 +23,11 @@ class ListeJobs extends Component
         };
     }
 
-    #[On('job-ajoute')]
-    public function rafraichir(){
+    #[On('arret-job')]
+    public function stopJob($idJob) {
+        Jobs::where('id',$idJob)
+            ->where('statut', '=', 'en cours')
+            ->update(['statut' => 'arrêté', 'fin' => now() ]);
     }
 
     public function tri($champ): void
@@ -36,6 +39,14 @@ class ListeJobs extends Component
             $this->ChampTri = 'fin';
             $this->valeurTri = $this->valeurTri === 'desc' ? 'asc' : 'desc';
         }
+    }
+
+    public function marquerJobTermine($jobId) {
+        Jobs::where('id',$jobId)
+            ->whereNotNull('fin')
+            ->where('fin', '<=', now())
+            ->where('statut', '=', 'en cours')
+            ->update(['statut' => 'terminé']);
     }
 
     public function render()

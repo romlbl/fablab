@@ -74,16 +74,21 @@
             @if ($voir('statut'))
             <div class="xl:order-10 xl:sticky {{ $voir('action') ? 'xl:right-20' : 'xl:right-0' }} xl:z-30 xl:w-full xl:min-w-0 bg-white xl:pl-2 flex flex-col items-start xl:items-center justify-center xl:shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] self-stretch h-full py-1">
                 <div class="flex flex-col items-center xl:items-center justify-center">
-                    @if ($job->status === 'en cours')
-                        <span class="inline-flex items-center whitespace-nowrap space-x-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-100 text-cyan-800"> {{$job->status}} </span>
+                    @if ($job->statut === 'en cours')
+                        <span class="inline-flex items-center whitespace-nowrap space-x-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-100 text-cyan-800"> {{$job->statut}} </span>
                         <span
                             x-data="{
                                 fin: @js($job->fin),
                                 secondesRestantes: 0,
                                 intervalle: null,
+                                expire: false,
                                 init() {
                                     this.calculerTempsRestant();
                                     this.intervalle = setInterval(() => this.calculerTempsRestant(), 1000);
+                                    if (this.secondesRestantes == 0 && !this.expire) {
+                                        this.expire = true;
+                                        $wire.marquerJobTermine({{ $job->id }});
+                                    }
                                 },
                                 calculerTempsRestant() {
                                     this.secondesRestantes = Math.max(
@@ -103,16 +108,16 @@
                             class="text-[10px] font-semibold text-[#10203E] mt-1 font-body whitespace-nowrap"
                         ></span>
                     @endif
-                    @if ($job->status === 'en attente')
+                    @if ($job->statut === 'en attente')
                         <span class="inline-flex items-center px-2.5 py-1 whitespace-nowrap rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#ffbe00]/50 text-amber-800">En attente</span>
                     @endif
-                    @if ($job->status === 'terminé')
+                    @if ($job->statut === 'terminé')
                         <span class="inline-flex items-center px-2.5 py-1 whitespace-nowrap rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">Terminé</span>
                     @endif
-                    @if ($job->status === 'validé')
+                    @if ($job->statut === 'validé')
                         <span class="inline-flex items-center px-2.5 py-1 whitespace-nowrap rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-900">Validé</span>        
                     @endif
-                    @if ($job->status === 'arrêté')
+                    @if ($job->statut === 'arrêté')
                         <span class="inline-flex items-center px-2.5 py-1 whitespace-nowrap rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-900">Arrêté</span>        
                     @endif
                 </div>
@@ -121,12 +126,16 @@
 
             @if ($voir('action'))
             <div class="xl:order-11 xl:sticky xl:right-0 xl:z-30 xl:w-full xl:min-w-0 bg-white xl:pl-2 flex items-center justify-around gap-2 xl:justify-center xl:gap-0 self-stretch h-full">
-                <button type="button"  class="flex items-center justify-center mr-2 text-[#E2912C] hover:text-[#ffbe00] transition-colors">
+                @if ($job->statut === 'en attente' || $job->statut === 'validé' )
+                <button type="button" @click="modalAjout = true"  wire:click="$dispatch('modifier-job', { idJob: {{$job->id}} })"  class="flex items-center justify-center mr-2 text-[#E2912C] hover:text-[#ffbe00] transition-colors">
                     <x-icones.crayon class="w-6 h-6 hover:cursor-pointer" />
                 </button>
-                <button type="button" class="flex items-center justify-center  text-red-500  hover:text-red-400 transition-colors">
+                @endif
+                @if ($job->statut === 'en cours')
+                <button type="button" wire:click="$dispatch('arret-job', { idJob: {{$job->id}} })" class="flex items-center justify-center  text-red-500  hover:text-red-400 transition-colors">
                     <x-icones.stop  class="w-6 h-6 hover:cursor-pointer "  />
                 </button>
+                @endif
             </div>
             @endif
 

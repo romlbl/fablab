@@ -23,9 +23,16 @@ class Collaborateurs extends Model
             'jobs',
             'id_operateur',
             'id_projet'
-        )->wherePivotNotNull('id_projet')->distinct();
+        )
+            ->wherePivotNotNull('id_projet')
+            ->withCount([
+                'jobs as nb_jobs_operateur' => function ($query) {
+                    $query->where('jobs.id_operateur', $this->id);
+                },
+            ])
+            ->groupBy('projets.id')
+            ->orderByDesc('nb_jobs_operateur');
     }
-    //---
 
     protected $table = 'collaborateurs';
 

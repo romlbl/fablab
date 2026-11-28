@@ -15,7 +15,6 @@ return new class extends Migration
             $table->foreignId('id_consommable')->constrained('consommables')->restrictOnDelete();
             $table->decimal('cout_tot', 10, 2);
             $table->decimal('quantite', 10, 2);
-            $table->decimal('cout', 10, 2);
             $table->timestamps();
         });
     }

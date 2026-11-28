@@ -89,7 +89,7 @@ class Client1ProjetsJobsSeeder extends Seeder
 
         // Jobs du Projet A
         DB::table('jobs')->insert([
-            'status' => 'terminé',
+            'statut' => 'terminé',
             'id_operateur' => $operateur1Id,
             'id_client' => $client1Id,
             'id_projet' => $projetA,
@@ -103,7 +103,7 @@ class Client1ProjetsJobsSeeder extends Seeder
         ]);
 
         $jobA2 = DB::table('jobs')->insertGetId([
-            'status' => 'terminé',
+            'statut' => 'terminé',
             'id_operateur' => $operateur2Id,
             'id_client' => $client1Id,
             'id_projet' => $projetA,
@@ -118,7 +118,7 @@ class Client1ProjetsJobsSeeder extends Seeder
 
         // Jobs du Projet B
         DB::table('jobs')->insert([
-            'status' => 'terminé',
+            'statut' => 'terminé',
             'id_operateur' => $operateur1Id,
             'id_client' => $client1Id,
             'id_projet' => $projetB,
@@ -132,7 +132,7 @@ class Client1ProjetsJobsSeeder extends Seeder
         ]);
 
         $jobB2 = DB::table('jobs')->insertGetId([
-            'status' => 'en cours',
+            'statut' => 'en cours',
             'id_operateur' => $operateur2Id,
             'id_client' => $client1Id,
             'id_projet' => $projetB,
@@ -147,7 +147,7 @@ class Client1ProjetsJobsSeeder extends Seeder
 
         // Jobs du Projet C
         DB::table('jobs')->insert([
-            'status' => 'validé',
+            'statut' => 'validé',
             'id_operateur' => $operateur1Id,
             'id_client' => $client1Id,
             'id_projet' => $projetC,
@@ -161,7 +161,7 @@ class Client1ProjetsJobsSeeder extends Seeder
         ]);
 
         DB::table('jobs')->insert([
-            'status' => 'en attente',
+            'statut' => 'en attente',
             'id_operateur' => $operateur2Id,
             'id_client' => $client1Id,
             'id_projet' => $projetC,
@@ -180,7 +180,6 @@ class Client1ProjetsJobsSeeder extends Seeder
                 'id_job' => $jobA2,
                 'id_consommable' => $consoFilamentId,
                 'quantite' => 210.00,
-                'cout' => 0.03,
                 'cout_tot' => 6.30,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -192,7 +191,6 @@ class Client1ProjetsJobsSeeder extends Seeder
                 'id_job' => $jobB2,
                 'id_consommable' => $consoBoisId,
                 'quantite' => 0.25,
-                'cout' => 18.50,
                 'cout_tot' => 4.63,
                 'created_at' => $now,
                 'updated_at' => $now,

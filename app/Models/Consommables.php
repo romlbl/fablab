@@ -36,6 +36,6 @@ class Consommables extends Model
             'jobs_consommables',
             'id_consommable',
             'id_job'
-        )->withPivot(['id', 'quantite', 'cout', 'cout_tot']);
+        )->withPivot(['id', 'quantite', 'cout_tot']);
     }
 }

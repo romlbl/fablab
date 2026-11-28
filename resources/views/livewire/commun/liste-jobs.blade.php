@@ -30,8 +30,6 @@
     $actionVisible = isset($affichees['action']);
 @endphp
 
-
-
 <div class="w-full">
     <div class="h-90 overflow-auto scrollbar-none xl:[scrollbar-width:thin]" style="--jobs-cols: {{ $gridCols }}; --jobs-min: {{ $minWidth }}px">
         <div class="xl:min-w-[var(--jobs-min)]">
@@ -66,4 +64,5 @@
 
         </div>
     </div>
+
 </div>

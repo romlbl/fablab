@@ -93,7 +93,7 @@ class DatabaseSeeder extends Seeder
 
         // 6. Collaborateurs (contrat etudiant, intervenant, responsable)
         $collabEtudiant = DB::table('collaborateurs')->insertGetId([
-            'nom' => 'Camille Laurent',
+            'nom' => 'Romain',
             'type' => 'contrat etudiant',
             'mdp_hash' => Hash::make('Etudiant123!'),
             'date_creation' => $now->copy()->subDays(40),
@@ -163,7 +163,7 @@ class DatabaseSeeder extends Seeder
             'nom' => 'BambuLab X1 Carbon',
             'description' => 'Imprimante 3D FDM multi-matériaux haute vitesse avec chambre fermée.',
             'id_categorie' => $catFdm, // -> Impression 3D FDM
-            'chemin_image' => 'machines/bambulab-x1c.jpg',
+            'chemin_image' => '',
             'date_creation' => $now->copy()->subDays(50),
             'date_archive' => null,
             'created_at' => $now,
@@ -173,7 +173,7 @@ class DatabaseSeeder extends Seeder
             'nom' => 'MakerBot Replicator+',
             'description' => null, // Sans description
             'id_categorie' => $catFdm, // -> Impression 3D FDM
-            'chemin_image' => 'machines/makerbot-replicator.jpg',
+            'chemin_image' => 'machines/makerbot.png',
             'date_creation' => $now->copy()->subDays(45),
             'date_archive' => null,
             'created_at' => $now,
@@ -193,7 +193,7 @@ class DatabaseSeeder extends Seeder
             'nom' => 'Trotec Speedy 300',
             'description' => 'Graveuse et découpeuse laser CO2 pour bois, acrylique et cuir.',
             'id_categorie' => $catLaser, // -> Découpe laser
-            'chemin_image' => null, // Sans image
+            'chemin_image' => 'machines/trotec.png',
             'date_creation' => $now->copy()->subDays(70),
             'date_archive' => null,
             'created_at' => $now,
@@ -214,7 +214,7 @@ class DatabaseSeeder extends Seeder
         $consoFilamentNoir = DB::table('consommables')->insertGetId([
             'nom' => 'Filament noir PLA+',
             'description' => 'Bobine de filament PLA+ noir mat, diamètre 1.75 mm.',
-            'chemin_image' => 'consommables/filament-noir.jpg',
+            'chemin_image' => 'consommables/pla_noir.png',
             'id_categorie' => $catFdm,
             'id_unite' => $uniteG,
             'fournisseur' => 'PolyMaker Supply',
@@ -228,7 +228,7 @@ class DatabaseSeeder extends Seeder
         $consoPlaqueBois = DB::table('consommables')->insertGetId([
             'nom' => 'Plaque bois contreplaqué bouleau 3mm',
             'description' => 'Panneau de bouleau calibré pour découpe et gravure laser.',
-            'chemin_image' => null, // Sans image
+            'chemin_image' => 'consommables/pmma.png', 
             'id_categorie' => $catLaser,
             'id_unite' => $uniteM2,
             'fournisseur' => 'Bois & Laser FR',
@@ -272,7 +272,7 @@ class DatabaseSeeder extends Seeder
         $projetExterne = DB::table('projets')->insertGetId([
             'nom' => 'Boîtier capteur industriel',
             'description' => 'Prototype imprimé en PLA+ avec trappe vissée pour client externe.',
-            'chemin_image' => 'projets/boitier-capteur.jpg',
+            'chemin_image' => 'projets/ballon.png',
             'id_client' => $clientNord,
             'id_categorie_projet' => $catProjExterne,
             'date_creation' => $now->copy()->subDays(10),
@@ -316,7 +316,7 @@ class DatabaseSeeder extends Seeder
 
         // 11. Jobs (cohérence machine <-> consommable)
         $jobImpressionFdm = DB::table('jobs')->insertGetId([
-            'status' => 'terminé',
+            'statut' => 'terminé',
             'id_operateur' => $collabEtudiant,
             'id_client' => $clientNord,
             'id_projet' => $projetExterne,
@@ -329,7 +329,7 @@ class DatabaseSeeder extends Seeder
             'updated_at' => $now,
         ]);
         $jobDecoupeLaser = DB::table('jobs')->insertGetId([
-            'status' => 'en cours',
+            'statut' => 'en cours',
             'id_operateur' => $collabIntervenant,
             'id_client' => $clientDepartement,
             'id_projet' => $projetInterne,
@@ -342,7 +342,7 @@ class DatabaseSeeder extends Seeder
             'updated_at' => $now,
         ]);
         $jobImpressionSla = DB::table('jobs')->insertGetId([
-            'status' => 'en attente',
+            'statut' => 'en attente',
             'id_operateur' => $collabResponsable,
             'id_client' => $clientAssociation,
             'id_projet' => $projetOuvert,
@@ -355,7 +355,7 @@ class DatabaseSeeder extends Seeder
             'updated_at' => $now,
         ]);
         $jobScanner = DB::table('jobs')->insertGetId([
-            'status' => 'en attente',
+            'statut' => 'en attente',
             'id_operateur' => $collabResponsable,
             'id_client' => null, // Sans client
             'id_projet' => null, // Sans projet
@@ -373,8 +373,7 @@ class DatabaseSeeder extends Seeder
             [
                 'id_job' => $jobImpressionFdm,
                 'id_consommable' => $consoFilamentNoir,
-                'quantite' => 145.00, // 145 g
-                'cout' => 0.03,
+                'quantite' => 145.00, 
                 'cout_tot' => 4.35,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -382,8 +381,7 @@ class DatabaseSeeder extends Seeder
             [
                 'id_job' => $jobDecoupeLaser,
                 'id_consommable' => $consoPlaqueBois,
-                'quantite' => 0.50, // 0.50 m²
-                'cout' => 18.50,
+                'quantite' => 0.50, 
                 'cout_tot' => 9.25,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -391,8 +389,7 @@ class DatabaseSeeder extends Seeder
             [
                 'id_job' => $jobImpressionSla,
                 'id_consommable' => $consoResineGrise,
-                'quantite' => 80.00, // 80 ml
-                'cout' => 0.06,
+                'quantite' => 80.00, 
                 'cout_tot' => 4.80,
                 'created_at' => $now,
                 'updated_at' => $now,

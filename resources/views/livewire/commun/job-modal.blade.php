@@ -11,13 +11,16 @@
 @endphp
 
 <div
-    x-data="{
+    @job-charge.window="$nextTick(() => init())"
+    @fermer-ajout.window="reinitialiser()"
+    x-data="{ 
         active: null,
 
         job: $wire.$entangle('job'),
         saisie: { machine: '', projet: '', client: '', operateur: '', categorie: ''},
 
         async init() {
+            this.reinitialiser();
             const syncChamp = (champ, listeNom) => {
                 const id = this.job[champ + '_id'];
                 if (!id) return;
@@ -145,7 +148,7 @@
         <div class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden sm:max-h-[calc(100dvh-3rem)] rounded-3xl border border-slate-200/90 bg-white shadow-modal">
 
             <div class="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4 sm:px-8 sm:py-5">
-                <h2 id="{{ $uid }}-titre" class="text-lg font-bold tracking-tight text-slate-900">Ajouter un job</h2>
+                <h2 id="{{ $uid }}-titre" class="text-lg font-bold tracking-tight text-slate-900"> {{$titreModal}} </h2>
                 <button type="button" @click="$dispatch('fermer-ajout')" class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 sm:mr-0 sm:h-9 sm:w-9">
                     <x-icones.close class="w-5 h-5" />
                 </button>
@@ -459,7 +462,7 @@
                     wire:loading.attr="disabled"
                     wire:target="creer"
                     class="flex-1 rounded-xl bg-[#10203E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#004e60] active:scale-95 disabled:opacity-60 sm:flex-none sm:py-2.5 sm:text-xs"
-                >Créer le job</button>
+                > {{$boutonModal}} </button>
             </div>
         </div>
     </div>

@@ -108,7 +108,7 @@ class Accueil extends Component
     }
 
     // regroupe les jobs par libellé et additionne les minutes
-    private function segments(Collection $jobs, callable $libelle){
+    private function segments($jobs, $libelle){
         $segments = [];
 
         foreach ($jobs->groupBy($libelle) as $label => $groupe) {
@@ -121,7 +121,7 @@ class Accueil extends Component
                     'color' => $this->couleurPourSegment($segments, (string) $label),
                 ];
             }
-        }
+        } 
 
         return [
             'segments' => $segments,
@@ -129,7 +129,7 @@ class Accueil extends Component
         ];
     }
 
-    private function couleurPourSegment(array $segments, string $label){
+    private function couleurPourSegment($segments,  $label){
         $utilisees = array_column($segments, 'color');
         $prefere = $this->couleursDispo[abs(crc32($label)) % count($this->couleursDispo)];
 

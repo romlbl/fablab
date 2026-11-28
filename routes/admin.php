@@ -10,8 +10,8 @@ Route::middleware('admin')
         Route::view('/jobs', 'pages.admin.jobs')->name('jobs');
 
         Route::prefix('projets')->name('projets.')->group(function () {
-            Route::view('/', 'pages.admin.projets.index')->name('index');
-            Route::view('/{projet}', 'pages.admin.projets.show')->name('show');
+            Route::view('/', 'pages.admin.index')->name('index');
+            Route::view('/{projet}', 'pages.admin.show')->name('show');
         });
 
         Route::view('/machines', 'pages.admin.machines')->name('machines');

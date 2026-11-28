@@ -13,13 +13,13 @@ use App\Models\Projets;
 use App\Models\Machines;
 use App\Models\Jobs_consommables;
 use App\Models\Consommables;
-
+ 
 class Jobs extends Model
 {
 
     protected $fillable = [
-        'id_categorie', 'status', 'id_operateur', 'id_client', 'id_projet',
-        'id_machine', 'description', 'debut', 'fin',
+        'id_categorie', 'statut', 'id_operateur', 'id_client', 'id_projet',
+        'id_machine', 'description', 'debut', 'duree', 'fin',
     ];
 
     public const STATUTS = [
@@ -64,7 +64,7 @@ class Jobs extends Model
             'admin'  => $q,
             default  => $q->whereRaw('0 = 1'),
         };
-    }
+    } 
 
     public function scopeFiltrer(Builder $q, array $filtres): Builder
     {
@@ -72,9 +72,9 @@ class Jobs extends Model
             'projets'    => 'id_projet',
             'machines'   => 'id_machine',
             'conception' => 'id_type_travail',
-            'client'     => 'id_client',
-            'operateur'  => 'id_operateur',
-            'statut'     => 'status',
+            'clients'     => 'id_client',
+            'operateurs'  => 'id_operateur',
+            'statut'     => 'statut',
         ];
 
         foreach ($colonnes as $cle => $colonne) {
@@ -144,7 +144,7 @@ class Jobs extends Model
             'jobs_consommables',
             'id_job',
             'id_consommable'
-        )->withPivot(['id', 'quantite', 'cout', 'cout_tot']);
+        )->withPivot(['id', 'quantite', 'cout_tot']);
     }
 
 }

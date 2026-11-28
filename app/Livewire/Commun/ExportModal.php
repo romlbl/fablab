@@ -64,7 +64,7 @@ class ExportModal extends Component
 
                 $ligne['debut'] = $job->debut ? Carbon::parse($job->debut)->format('d/m/Y H:i') : '';
                 $ligne['fin'] = $job->fin ? Carbon::parse($job->fin)->format('d/m/Y H:i') : '';
-                $ligne['status'] = $job->status;
+                $ligne['statut'] = $job->statut;
 
                 $lignes[] = $ligne;
             }else{
@@ -93,7 +93,7 @@ class ExportModal extends Component
                     }
                     $ligne['debut'] = $estPremiereLigne && $job->debut ? Carbon::parse($job->debut)->format('d/m/Y H:i') : '';
                     $ligne['fin'] = $estPremiereLigne ? Carbon::parse($job->fin)->format('d/m/Y H:i') : '';
-                    $ligne['status'] = $estPremiereLigne ? ($job->status) : '';
+                    $ligne['statut'] = $estPremiereLigne ? ($job->statut) : '';
 
                     $lignes[] = $ligne;
                 }

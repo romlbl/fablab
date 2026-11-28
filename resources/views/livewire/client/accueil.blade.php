@@ -37,9 +37,14 @@
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Projets</h2>
         </div>
 
-        <div class="flex flex-row flex-nowrap items-start gap-4 sm:gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain py-4 pl-2 snap-x snap-mandatory scroll-pl-2 sm:snap-none">
+        <div class="flex flex-row flex-nowrap items-start gap-4 sm:gap-6 px-2 py-4
+                    overflow-x-auto overflow-y-hidden overscroll-x-contain
+                    snap-x snap-mandatory scroll-pl-2
+                    [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
             @foreach ($client->projets as $projet)
-                <x-cartes.projet-carte :projet="$projet" />
+                <div class="shrink-0 snap-start w-64 sm:w-72">
+                    <x-cartes.projet-carte :projet="$projet" />
+                </div>
             @endforeach
         </div>
     </section>
