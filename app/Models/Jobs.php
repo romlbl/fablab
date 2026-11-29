@@ -48,8 +48,7 @@ class Jobs extends Model
     }
 
     // relations chargées pour les listes
-    public function scopeAvecDetails(Builder $q): Builder
-    {
+    public function scopeAvecDetails($q) {
         return $q->with([
             'machine', 'categorie', 'client', 'projet', 'operateur',
             'jobConsommables.consommable.uniteObjet',
@@ -57,8 +56,7 @@ class Jobs extends Model
     }
 
     // client : ses jobs, admin : tous
-    public function scopeVisiblePar(Builder $q, ?string $role, ?int $id): Builder
-    {
+    public function scopeVisiblePar($q, $role, $id){
         return match ($role) {
             'client' => $q->where('id_client', $id),
             'admin'  => $q,
@@ -66,8 +64,7 @@ class Jobs extends Model
         };
     } 
 
-    public function scopeFiltrer(Builder $q, array $filtres): Builder
-    {
+    public function scopeFiltrer( $q,  $filtres){
         $colonnes = [
             'projets'    => 'id_projet',
             'machines'   => 'id_machine',
@@ -100,6 +97,29 @@ class Jobs extends Model
         }
 
         return $q;
+    }
+
+    // recherche 
+    public function scopeRechercher( $q, $terme, $admin = false){
+        $terme = trim($terme);
+        if ($terme === '') {
+            return $q;
+        }
+
+        $motif = '%' . addcslashes($terme, '%_\\') . '%';
+
+        return $q->where(function ($q) use ($motif, $admin) {
+            $q->where('description', 'like', $motif)
+                ->orWhereHas('machine', fn ($r) => $r->where('nom', 'like', $motif))
+                ->orWhereHas('projet', fn ($r) => $r->where('nom', 'like', $motif))
+                ->orWhereHas('categorie', fn ($r) => $r->where('nom', 'like', $motif))
+                ->orWhereHas('jobConsommables.consommable', fn ($r) => $r->where('nom', 'like', $motif));
+
+            if ($admin) {
+                $q->orWhereHas('client', fn ($r) => $r->where('nom', 'like', $motif))
+                    ->orWhereHas('operateur', fn ($r) => $r->where('nom', 'like', $motif));
+            }
+        });
     }
 
     //relations tables

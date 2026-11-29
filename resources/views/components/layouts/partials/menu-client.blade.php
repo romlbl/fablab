@@ -16,7 +16,7 @@
                     {{ $nom ?? 'Nom Client' }} 
                 </h2>
 
-                <button id="close-sidebar" @click="menuOuvert=false" type="button"  class="tap-square -mr-2 -mt-1 inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden">
+                <button id="close-sidebar" @click="menuOuvert=false" type="button"  class="tap-square -mr-2 -mt-1 inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 hover:cursor-pointer lg:hidden">
                     <x-icones.close class="w-5 h-5 hover:cursor-pointer" />
                 </button>
 

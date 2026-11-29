@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 use App\Models\Jobs;
 use App\Models\Machines;
 use App\Models\Categories;
-use App\Models\Projets;
+use App\Models\Projets; 
 use App\Models\Consommables;
 use App\Models\Clients;
 use Livewire\Attributes\On;

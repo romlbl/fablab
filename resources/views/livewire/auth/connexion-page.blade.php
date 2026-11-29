@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="pt-2 md:pt-4 flex items-center justify-end">
-                    <button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto justify-center font-display font-semibold text-base px-8 py-3 bg-brand-navy hover:bg-brand-navy-light text-white shadow-md hover:shadow-lg transition-all duration-200 transform active:scale-95 flex items-center gap-2 border border-brand-navy rounded-2xl touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 disabled:opacity-50">
+                    <button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto justify-center font-display font-semibold text-base px-8 py-3 bg-brand-navy hover:bg-brand-navy-light hover:cursor-pointer text-white shadow-md hover:shadow-lg transition-all duration-200 transform active:scale-95 flex items-center gap-2 border border-brand-navy rounded-2xl touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 disabled:opacity-50">
                         <span wire:loading.remove wire:target="connecterMembre">Connexion</span>
                         <span wire:loading wire:target="connecterMembre">Connexion...</span>
                     </button>
@@ -78,7 +78,7 @@
                 </div>
 
                 <div class="pt-2 md:pt-4 flex items-center justify-end">
-                    <button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto justify-center font-display font-semibold text-base px-8 py-3 bg-brand-navy hover:bg-brand-navy-light text-white shadow-md hover:shadow-lg transition-all duration-200 transform active:scale-95 flex items-center gap-2 border border-brand-navy rounded-2xl touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 disabled:opacity-50" >
+                    <button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto justify-center font-display font-semibold text-base px-8 py-3 bg-brand-navy hover:bg-brand-navy-light hover:cursor-pointer text-white shadow-md hover:shadow-lg transition-all duration-200 transform active:scale-95 flex items-center gap-2 border border-brand-navy rounded-2xl touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 disabled:opacity-50" >
                         <span wire:loading.remove wire:target="connecterAdmin">Connexion</span>
                         <span wire:loading wire:target="connecterAdmin">Connexion...</span>
                     </button>

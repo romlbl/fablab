@@ -93,14 +93,14 @@
         <div class="relative flex items-center">
             <x-icones.calendrier class="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
             <input type="text" readonly :value="libelleAffichage" @click="ouvert = !ouvert" placeholder="Plage de dates" class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-8 text-sm leading-5 font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-[#10203E]/40 focus:bg-white focus:ring-4 focus:ring-[#10203E]/10 placeholder:font-normal placeholder:text-slate-400">
-            <button type="button" x-show="dateDebut || dateFin" x-cloak @click.stop="effacer()" class="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-100 hover:text-red-600">×</button>
+            <button type="button" x-show="dateDebut || dateFin" x-cloak @click.stop="effacer()" class="absolute right-2 flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-100 hover:text-red-600 hover:cursor-pointer ">×</button>
         </div>
 
         <div x-show="ouvert" x-cloak class="absolute bottom-full left-0 z-50 mb-1.5 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             <div class="mb-3 flex items-center justify-between">
-                <button type="button" @click="changerMois(-1)" class="flex h-8 w-8 items-center justify-center rounded-lg text-base font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#10203E]">‹</button>
+                <button type="button" @click="changerMois(-1)" class="flex h-8 w-8 items-center justify-center rounded-lg text-base font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#10203E] hover:cursor-pointer">‹</button>
                 <span x-text="titreMois" class="text-sm font-semibold capitalize text-slate-800"></span>
-                <button type="button" @click="changerMois(1)" class="flex h-8 w-8 items-center justify-center rounded-lg text-base font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#10203E]">›</button>
+                <button type="button" @click="changerMois(1)" class="flex h-8 w-8 items-center justify-center rounded-lg text-base font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#10203E] hover:cursor-pointer">›</button>
             </div>
 
             <div class="grid grid-cols-7 gap-0.5 border-b border-slate-100 pb-1.5 text-center text-[11px] font-medium text-slate-400">
@@ -113,7 +113,7 @@
                 <template x-for="(caseJour, idx) in jours" :key="idx">
                     <div class="flex items-center justify-center">
                         <template x-if="caseJour.iso">
-                            <button type="button" class="h-8 w-8 rounded-lg text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E]/40"
+                            <button type="button" class="h-8 w-8 rounded-lg text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E]/40 hover:cursor-pointer"
                                 @click="choisir(caseJour.iso)"
                                 @mouseenter="dateSurvolee = caseJour.iso"
                                 x-text="caseJour.jour"
@@ -132,7 +132,7 @@
 
             <div class="mt-2 flex gap-1 border-t border-slate-100 pt-2">
                 @foreach (['today' => "Aujourd'hui", 'week' => 'Cette semaine', 'month' => 'Ce mois-ci'] as $valeur => $libelle)
-                    <button type="button" @click="appliquerPredefinie('{{ $valeur }}')" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#10203E]">{{ $libelle }}</button>
+                    <button type="button" @click="appliquerPredefinie('{{ $valeur }}')" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#10203E] hover:cursor-pointer">{{ $libelle }}</button>
                 @endforeach
             </div>
         </div>

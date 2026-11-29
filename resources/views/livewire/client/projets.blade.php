@@ -9,7 +9,7 @@
         </div>
     </section>
 
-    <section class="w-full flex flex-col items-center md:items-start md:flex-row md:flex-wrap gap-6 p-2">
+    <section class="w-full flex flex-col items-center md:flex-row md:flex-wrap md:items-start gap-6 p-2">
         @foreach ($this->resultats as $projet)
             <x-cartes.projet-carte :projet="$projet" :key="'results-' . md5($search)" />
         @endforeach

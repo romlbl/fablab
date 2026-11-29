@@ -7,7 +7,7 @@ use Livewire\Component;
 use App\Models\Clients;
 use App\Models\Projets as ProjetsModel;
  
-class Projets extends Component
+class Projets extends Component 
 {
     public ?Clients $client = null;
     public string $search = '';

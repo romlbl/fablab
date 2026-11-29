@@ -1,7 +1,7 @@
 @props(['projet', 'modifiable' => false])
 
 <a href="{{ session('auth_role') === 'admin' ? route('admin.projets.show', $projet) : route('client.projets.show', $projet) }}"
-   class="group relative flex flex-col w-full max-w-xs mx-auto aspect-[2/3]
+   class="group relative flex flex-col w-full max-w-xs sm:aspect-[2/3] min-h-[26rem] sm:min-h-0
           bg-white rounded-3xl border border-slate-200/80 shadow-card
           overflow-hidden transition-all duration-500
           hover:shadow-card-hover hover:-translate-y-1 hover:scale-[1.02]">
@@ -10,19 +10,23 @@
         <div class="absolute top-3 right-3 z-10 flex gap-2">
             <button type="button"
                     onclick="event.preventDefault(); event.stopPropagation();"
-                    aria-label="Modifier"
+                    wire:click="modifierProjet({{$projet->id}})"
                     class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl
                            border border-slate-200 bg-white/95 backdrop-blur text-[#E2912C]
-                           hover:text-[#ffbe00] hover:bg-slate-50 shadow-sm transition-colors">
+                           hover:text-[#ffbe00] hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">
                 <x-icones.crayon class="w-5 h-5" />
             </button>
             <button type="button"
                     onclick="event.preventDefault(); event.stopPropagation();"
-                    aria-label="Supprimer"
+                    wire:click="archiverProjet({{$projet->id}})"
                     class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl
                            border border-slate-200 bg-white/95 backdrop-blur text-red-500
-                           hover:text-red-400 hover:bg-slate-50 shadow-sm transition-colors">
-                <x-icones.poubelle class="w-5 h-5" />
+                           hover:text-red-400 hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">
+                @if ($projet->date_archive === null)
+                    <x-icones.archive class="w-5 h-5" />
+                @else
+                    <x-icones.archive_plein class="w-5 h-5" />
+                @endif
             </button>
         </div>
     @endif
@@ -60,6 +64,11 @@
                 <span class="text-xs text-slate-500">
                     {{ \Carbon\Carbon::parse($projet->date_creation)->format('d/m/Y') }}
                 </span>
+                @if ($projet->date_archive !== null)
+                    <span class="text-xs text-slate-500">
+                        {{ \Carbon\Carbon::parse($projet->date_archive)->format('d/m/Y') }}
+                    </span>
+                @endif
             </div>
         @endif
     </div>

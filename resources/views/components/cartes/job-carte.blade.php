@@ -122,17 +122,17 @@
                     @endif
                 </div>
             </div>
-            @endif
+            @endif 
 
             @if ($voir('action'))
             <div class="xl:order-11 xl:sticky xl:right-0 xl:z-30 xl:w-full xl:min-w-0 bg-white xl:pl-2 flex items-center justify-around gap-2 xl:justify-center xl:gap-0 self-stretch h-full">
                 @if ($job->statut === 'en attente' || $job->statut === 'validé' )
-                <button type="button" @click="modalAjout = true"  wire:click="$dispatch('modifier-job', { idJob: {{$job->id}} })"  class="flex items-center justify-center mr-2 text-[#E2912C] hover:text-[#ffbe00] transition-colors">
+                <button type="button" @click="modalAjout = true"  wire:click="$dispatch('modifier-job', { idJob: {{$job->id}} })"  class="flex items-center justify-center mr-2 text-[#E2912C] hover:text-[#ffbe00] hover:cursor-pointer transition-colors">
                     <x-icones.crayon class="w-6 h-6 hover:cursor-pointer" />
                 </button>
                 @endif
                 @if ($job->statut === 'en cours')
-                <button type="button" wire:click="$dispatch('arret-job', { idJob: {{$job->id}} })" class="flex items-center justify-center  text-red-500  hover:text-red-400 transition-colors">
+                <button type="button" wire:click="stopJob({{ $job->id }})" class="flex items-center justify-center  text-red-500  hover:text-red-400 hover:cursor-pointer transition-colors">
                     <x-icones.stop  class="w-6 h-6 hover:cursor-pointer "  />
                 </button>
                 @endif

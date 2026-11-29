@@ -31,18 +31,18 @@
 @endphp
 
 <div class="w-full">
-    <div class="h-90 overflow-auto scrollbar-none xl:[scrollbar-width:thin]" style="--jobs-cols: {{ $gridCols }}; --jobs-min: {{ $minWidth }}px">
+    <div class="h-full" style="--jobs-cols: {{ $gridCols }}; --jobs-min: {{ $minWidth }}px">
         <div class="xl:min-w-[var(--jobs-min)]">
 
             <!-- en-tête tableau (ordi) -->
             <div class="hidden xl:grid xl:[grid-template-columns:var(--jobs-cols)] xl:gap-x-4 sticky top-0 z-40 bg-[#FAF8FF] items-center whitespace-nowrap px-6 py-2.5 border-x border-x-transparent border-b border-b-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 @foreach ($affichees as $cle => $col)
                     @if ($cle === 'debut')
-                        <button wire:click="tri('debut')" class="items-start uppercase text-start">
+                        <button wire:click="tri('debut')" class="items-start uppercase text-start hover:cursor-pointer">
                             {{ $col['label'] }}
                         </button>   
                     @elseif ($cle === 'fin')
-                        <button wire:click="tri('fin')" class="items-start uppercase text-start">
+                        <button wire:click="tri('fin')" class="items-start uppercase text-start hover:cursor-pointer">
                             {{ $col['label'] }}
                         </button>
                     @else
@@ -64,5 +64,5 @@
 
         </div>
     </div>
-
+ 
 </div>

@@ -42,7 +42,7 @@
                     <template x-for="id in ids" :key="id">
                         <span class="inline-flex max-w-full items-center gap-1 rounded-full bg-[#10203E]/10 py-0.5 pl-2.5 pr-1 text-[11px] font-semibold leading-4 text-[#10203E] ring-1 ring-inset ring-[#10203E]/10">
                             <span x-text="choix[id] ?? id" class="min-w-0 break-words"></span>
-                            <button type="button" @click.stop="retirer(id)" class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full leading-none text-[#10203E]/60 transition hover:bg-red-100 hover:text-red-600">×</button>
+                            <button type="button" @click.stop="retirer(id)" class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full leading-none text-[#10203E]/60 transition hover:bg-red-100 hover:text-red-600 hover:cursor-pointer ">×</button>
                         </span>
                     </template>
                 </div>
@@ -52,7 +52,7 @@
         <ul x-show="ouvert && resultats.length > 0" x-cloak class="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             <template x-for="[id, nom] in resultats" :key="id">
                 <li>
-                    <button type="button" @click="ajouter(id)" x-text="nom" class="block w-full rounded-lg px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:bg-[#10203E]/5 hover:text-[#10203E] focus:bg-[#10203E]/5 focus:outline-none"></button>
+                    <button type="button" @click="ajouter(id)" x-text="nom" class="block w-full rounded-lg px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:bg-[#10203E]/5 hover:text-[#10203E] hover:cursor-pointer focus:bg-[#10203E]/5 focus:outline-none"></button>
                 </li>
             </template>
         </ul>

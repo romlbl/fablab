@@ -248,7 +248,7 @@ class JobModal extends Component
         $idCategorie = $machine?->id_categorie ?? $this->job['categorie_id'];
 
         if (! $idCategorie) {
-            $this->addError('job.categorie_id', 'Choisis une machine ou une catégorie.');
+            $this->addError('job.categorie_id', 'Choisissez une machine ou une catégorie.');
             return false;
         }
 
@@ -280,7 +280,7 @@ class JobModal extends Component
         $statut = match (true) {
             ! $estAdmin => 'en attente',
             $fin->isPast() => 'terminé',
-            $debut->isPast() && $machine !== null => 'en cours',
+            $debut->isPast() => 'en cours',
         }; 
 
         $donnees = [
