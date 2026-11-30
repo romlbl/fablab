@@ -53,9 +53,9 @@ class Projets extends Component
     #[Computed]
     public function items(){
         return [
-            'clients'      => ['Clients', Clients::pluck('nom', 'id')->toArray()],
-            'categories'   => ['Catégories', Categories_projets::pluck('nom', 'id')->toArray()],
-            'visible'      => ['Visibilité', ProjetsModel::STATUTS],
+            'clients'      => ['Clients', Clients::pluck('nom', 'id')->toArray(), 'recherche'],
+            'categories'   => ['Catégories', Categories_projets::pluck('nom', 'id')->toArray(), 'recherche'],
+            'visible'      => ['Visibilité', ProjetsModel::STATUTS, 'selection'],
         ];
     }
 

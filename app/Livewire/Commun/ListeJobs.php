@@ -14,7 +14,7 @@ class ListeJobs extends Component
     public array $filtres = [];
 
     #[Reactive]
-    public string $recherche = '';
+    public ?string $recherche = '';
 
     #[Locked]
     public string $ChampTri = 'debut';
@@ -70,7 +70,7 @@ class ListeJobs extends Component
         $jobs = Jobs::avecDetails()
             ->visiblePar(session('auth_role'), session('auth_user_id'))
             ->filtrer($this->filtres)
-            ->rechercher($this->recherche, session('auth_role') === 'admin')
+            ->rechercher($this->recherche ?? '', session('auth_role') === 'admin')
             ->orderBy($this->ChampTri, $this->valeurTri)
             ->get();
 

@@ -9,9 +9,16 @@
 
     <div class="grid min-h-0 flex-1 grid-cols-1 content-start gap-4 overflow-y-auto sm:flex-none sm:grid-cols-2 sm:gap-x-6 sm:overflow-visible">
         @foreach ($items as $cle => $item)
-            <div class="min-w-0">
-                <x-champ-multi wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
-            </div>
+            @if ($item[2] === 'recherche')
+                <div class="min-w-0">
+                    <x-champ-multi wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
+                </div>       
+            @elseif($item[2] === 'selection')
+                <div class="min-w-0">
+                    <x-champ-select wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
+                </div>           
+            @endif
+
         @endforeach
 
         @if ($slider)
@@ -21,6 +28,6 @@
         <div class="min-w-0 sm:col-span-2">
             <x-champ-periode prefixe="filtres" wire:key="filtre-periode" />
         </div>
-
+ 
     </div>
 </div>

@@ -9,8 +9,9 @@
     @if (session('auth_role') === 'admin' && $modifiable)
         <div class="absolute top-3 right-3 z-10 flex gap-2">
             <button type="button"
+                    @click="modalAjout = true"
                     onclick="event.preventDefault(); event.stopPropagation();"
-                    wire:click="modifierProjet({{$projet->id}})"
+                    wire:click="$dispatch('modifier-projet', { idProjet: {{$projet->id}} })"
                     class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl
                            border border-slate-200 bg-white/95 backdrop-blur text-[#E2912C]
                            hover:text-[#ffbe00] hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">

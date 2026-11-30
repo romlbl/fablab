@@ -36,9 +36,9 @@ class OngletJobs extends Component
     #[Computed]
     public function items(){
         return [
-            'machines'     => ['Machines', Machines::pluck('nom', 'id')->toArray()],
-            'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray()],
-            'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray()],
+            'machines'     => ['Machines', Machines::pluck('nom', 'id')->toArray(), 'recherche'],
+            'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
+            'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray(), 'recherche'],
             'statut'       => ['Statuts', Jobs::STATUTS],
         ];
     }

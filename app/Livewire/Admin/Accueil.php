@@ -43,7 +43,7 @@ class Accueil extends Component
 
         return $this->segments($jobs, $this->selecteurConceptionGlobal);
     }
-
+ 
     #[Computed]
     public function statsConception(){
         $jobs = Jobs::query()
@@ -132,13 +132,13 @@ class Accueil extends Component
     #[Computed]
     public function items(){
         return [
-            'machines'     => ['Machines', Machines::pluck('nom', 'id')->toArray()],
-            'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray()],
-            'clients'      => ['Clients', Clients::pluck('nom', 'id')->toArray()],
-            'operateurs'   => ['Operateurs', Collaborateurs::pluck('nom', 'id')->toArray()],
-            'projets'      => ['Projets', Projets::pluck('nom', 'id')->toArray()],
-            'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray()],
-            'statut'       => ['Statuts', Jobs::STATUTS],
+            'machines'     => ['Machines', Machines::pluck('nom', 'id')->toArray(), 'recherche'],
+            'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
+            'clients'      => ['Clients', Clients::pluck('nom', 'id')->toArray(), 'recherche'],
+            'operateurs'   => ['Operateurs', Collaborateurs::pluck('nom', 'id')->toArray(), 'recherche'],
+            'projets'      => ['Projets', Projets::pluck('nom', 'id')->toArray(), 'recherche'],
+            'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray(), 'recherche'],
+            'statut'       => ['Statuts', Jobs::STATUTS, 'selection'],
         ];
     }
 
