@@ -9,6 +9,7 @@ use App\Models\Collaborateurs;
 use App\Models\Categories_projets;
 use App\Models\Clients;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Storage;
 
 class Projets extends Component
 {
@@ -34,11 +35,30 @@ class Projets extends Component
         $this->filtres['coutMax'] = $this->plafondCout;
     }
 
-    public function modifierProjet($idProjet){
-        dump($idProjet);
+    public function archiverProjet($idProjet) {
+        $projet = ProjetsModel::find($idProjet);
+
+        if (! $projet) {
+            return;
+        }
+
+        if ($projet->date_archive === null) {
+            $projet->date_archive = now();
+            if ( Storage::disk('public')->exists($projet->chemin_image )) {
+                Storage::disk('public')->delete($projet->chemin_image );
+            }
+            $projet->chemin_image = null;
+        } else {
+            $projet->date_archive = null;
+        }
+
+        $projet->save();
+        $this->resultats();
+
     }
-    public function archiverProjet($idProjet){
-        dump($idProjet);
+    #[On('projet-enregistre')]
+    public function rafraichirListeProjets() {
+        $this->resultats();
     }
 
     // plus gros coût de projet
@@ -65,6 +85,8 @@ class Projets extends Component
         $this->projets = ProjetsModel::avecDetails()
             ->filtrer($this->filtres)
             ->rechercher($this->search)
+            ->whereNull('date_archive')
+            ->orderBy('nom')
             ->get();
 
         $this->projets = ProjetsModel::filtrerValorisation(

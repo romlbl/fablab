@@ -101,7 +101,7 @@ class Accueil extends Component
         return [
             'machines'     => ['Machines', Machines::pluck('nom', 'id')->toArray(), 'recherche'],
             'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
-            'projets'      => ['Projets', Projets::where('id_client', $this->client->id)->pluck('nom', 'id')->toArray(), 'recherche'],
+            'projets'      => ['Projets', Projets::whereNull('date_archive')->where('id_client', $this->client->id)->pluck('nom', 'id')->toArray(), 'recherche'],
             'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray(), 'recherche'],
             'statut'       => ['Statuts', Jobs::STATUTS, 'selection'],
         ];

@@ -50,7 +50,7 @@ class Jobs extends Component
             'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
             'clients'      => ['Clients', Clients::pluck('nom', 'id')->toArray(), 'recherche'],
             'operateurs'   => ['Operateurs', Collaborateurs::pluck('nom', 'id')->toArray(), 'recherche'],
-            'projets'      => ['Projets', Projets::pluck('nom', 'id')->toArray(), 'recherche'],
+            'projets'      => ['Projets', Projets::whereNull('date_archive')->pluck('nom', 'id')->toArray(), 'recherche'],
             'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray(), 'recherche'],
             'statut'       => ['Statuts', JobsModel::STATUTS, 'selection'],
         ];

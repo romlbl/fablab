@@ -4,7 +4,7 @@
     @fermer-ajout.window="modalAjout = false" 
     @keydown.escape.window="modalFiltres = false, modalAjout = false">
 
-    <section class="mb-6 sm:mb-8">
+    <section>
         <div class="max-w-2xl mx-auto">
             <div class="relative flex items-center bg-surface-container-lowest rounded-full shadow-card border border-slate-200/80 px-4 py-3 sm:py-2.5">
                 <x-icones.rechercher class="w-5 h-5 text-on-surface-variant material-symbols-outlined text-outline text-[20px] pointer-events-none mr-3" />
@@ -16,9 +16,9 @@
                 <x-icones.filtrer class=" h-4 w-4" />
                 <span>Trier</span>
             </button>
-            <button type="button" @click="modalAjout = true"  class="flex-1 md:flex-none inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 md:py-2 rounded-xl text-sm font-semibold text-white bg-[#10203E] hover:bg-[#004e60] hover:cursor-pointer shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E] focus-visible:ring-offset-2">
+            <button type="button" @click="modalAjout = true; $dispatch('ouvrir-ajout-projet')" class="flex-1 md:flex-none inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 md:py-2 rounded-xl text-sm font-semibold text-white bg-[#10203E] hover:bg-[#004e60] hover:cursor-pointer shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E] focus-visible:ring-offset-2">
                 <x-icones.ajouter class="w-4 h-4" />
-                <span class="whitespace-nowrap" >Nouveau projet</span>
+                <span class="whitespace-nowrap">Nouveau projet</span>
             </button>
         </div>
 

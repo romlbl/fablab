@@ -1,28 +1,16 @@
 @props(['projet', 'modifiable' => false])
 
 <a href="{{ session('auth_role') === 'admin' ? route('admin.projets.show', $projet) : route('client.projets.show', $projet) }}"
-   class="group relative flex flex-col w-full max-w-xs sm:aspect-[2/3] min-h-[26rem] sm:min-h-0
-          bg-white rounded-3xl border border-slate-200/80 shadow-card
-          overflow-hidden transition-all duration-500
-          hover:shadow-card-hover hover:-translate-y-1 hover:scale-[1.02]">
+   class="group relative flex flex-col w-full max-w-xs sm:aspect-[2/3] min-h-[26rem] sm:min-h-0 bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden transition-all duration-500 hover:shadow-card-hover hover:-translate-y-1 hover:scale-[1.02]">
 
     @if (session('auth_role') === 'admin' && $modifiable)
         <div class="absolute top-3 right-3 z-10 flex gap-2">
-            <button type="button"
-                    @click="modalAjout = true"
-                    onclick="event.preventDefault(); event.stopPropagation();"
-                    wire:click="$dispatch('modifier-projet', { idProjet: {{$projet->id}} })"
-                    class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl
-                           border border-slate-200 bg-white/95 backdrop-blur text-[#E2912C]
-                           hover:text-[#ffbe00] hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">
+            <button type="button" @click="modalAjout = true" onclick="event.preventDefault(); event.stopPropagation();" wire:click="$dispatch('modifier-projet', { idProjet: {{$projet->id}} })"
+                    class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/95 backdrop-blur text-[#E2912C] hover:text-[#ffbe00] hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">
                 <x-icones.crayon class="w-5 h-5" />
             </button>
-            <button type="button"
-                    onclick="event.preventDefault(); event.stopPropagation();"
-                    wire:click="archiverProjet({{$projet->id}})"
-                    class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl
-                           border border-slate-200 bg-white/95 backdrop-blur text-red-500
-                           hover:text-red-400 hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">
+            <button type="button" onclick="event.preventDefault(); event.stopPropagation();"  wire:click="archiverProjet({{$projet->id}})"
+                    class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/95 backdrop-blur text-red-500 hover:text-red-400 hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">
                 @if ($projet->date_archive === null)
                     <x-icones.archive class="w-5 h-5" />
                 @else
@@ -35,9 +23,7 @@
     @if (!empty($projet->chemin_image))
         <div class="shrink-0 w-full aspect-[16/10] bg-slate-100 overflow-hidden">
             <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                 loading="lazy"
-                 src="{{ \Illuminate\Support\Facades\Storage::url($projet->chemin_image) }}"
-                 alt="{{ $projet->nom }}">
+                 loading="lazy"src="{{ \Illuminate\Support\Facades\Storage::url($projet->chemin_image) }}" alt="{{ $projet->nom }}">
         </div>
     @endif
 
@@ -47,8 +33,7 @@
         </h3>
 
         @if (!empty($projet->description))
-            <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1
-                        [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
+            <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
                 <p class="text-xs sm:text-sm text-slate-500 leading-relaxed font-body">
                     {{ $projet->description }}
                 </p>

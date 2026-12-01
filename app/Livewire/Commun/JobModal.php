@@ -161,6 +161,7 @@ class JobModal extends Component
     private function chargerSuggestionsProjets(?int $idClient = null) {
         $this->suggestions['projets'] = Projets::query()
             ->when($idClient !== null, fn ($query) => $query->where('id_client', $idClient))
+            ->whereNull('date_archive')
             ->pluck('nom', 'id')
             ->toArray();
     }

@@ -18,8 +18,18 @@ class Projets extends Model
 {
 
     public const STATUTS = [
-        'archive' => 'Archivé',
+        'archive' => 'Archivé', 
         'visible'    => 'Visible',
+    ];
+
+    protected $fillable = [
+        'nom',
+        'description',
+        'id_client',
+        'id_categorie_projet',
+        'date_creation',
+        'date_archive',
+        'chemin_image'
     ];
 
     //relations tables

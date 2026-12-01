@@ -1,21 +1,7 @@
 <div>
 <section class=" mb-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
 
-    <div class="min-w-0 xl:col-span-1">
-        <div class="mb-5">
-            <h2 class="text-2xl text-center font-bold text-slate-900 tracking-tight">Temps conception fablab</h2>
-        </div>
-        <x-stats.donut
-            wire:key="donut-conception-generale"
-            titre=""
-            :total="$statsConceptionTotal['total']"
-            :segments="$statsConceptionTotal['segments']"
-            :selecteurs="['semaine' => 'Cette semaine', 'mois' => 'Ce mois-ci', 'annee' => 'Cette année']"
-            modele="selecteurConceptionGlobal"
-        />
-    </div>
-
-    <div class="min-w-0 xl:col-span-1">
+    <div class="min-w-0 sm:col-span-2  xl:col-span-1">
         <div class="mb-5">
             <h2 class="text-2xl text-center font-bold text-slate-900 tracking-tight">Temps conception</h2>
         </div>
@@ -30,7 +16,7 @@
     </div>
 
     <!-- projets -->
-    <section class="min-w-0 sm:col-span-2 xl:col-span-2">
+    <section class="min-w-0 sm:col-span-2 xl:col-span-3">
         <div class="mb-5">
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Projets principaux</h2>
         </div>

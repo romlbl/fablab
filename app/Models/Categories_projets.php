@@ -8,6 +8,10 @@ use App\Models\Projets;
 
 class Categories_projets extends Model
 {
+
+    protected $fillable = [
+        'nom'
+    ];
     //relations tables
     public function projets(): HasMany
     {

@@ -11,13 +11,12 @@ use App\Models\Machines;
 use App\Models\Categories;
 use App\Models\Projets; 
 use App\Models\Consommables;
-use App\Models\Clients;
+use App\Models\Clients; 
 use Livewire\Attributes\On;
 
 class Accueil extends Component
 {
     public ?Collaborateurs $admin = null;
-    public string $selecteurConceptionGlobal = 'semaine';
     public string $selecteurConception = 'semaine';
     public array $valeursDefaults = [];
 
@@ -35,14 +34,7 @@ class Accueil extends Component
     }
 
     //tri par job les plus chere
-    //bputon modifer
 
-    #[Computed]
-    public function statsConceptionTotal(){
-        $jobs = Jobs::query()->whereNull('id_machine')->get();
-
-        return $this->segments($jobs, $this->selecteurConceptionGlobal);
-    }
  
     #[Computed]
     public function statsConception(){
@@ -136,7 +128,7 @@ class Accueil extends Component
             'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
             'clients'      => ['Clients', Clients::pluck('nom', 'id')->toArray(), 'recherche'],
             'operateurs'   => ['Operateurs', Collaborateurs::pluck('nom', 'id')->toArray(), 'recherche'],
-            'projets'      => ['Projets', Projets::pluck('nom', 'id')->toArray(), 'recherche'],
+            'projets'      => ['Projets', Projets::whereNull('date_archive')->pluck('nom', 'id')->toArray(), 'recherche'],
             'consommables' => ['Consommables', Consommables::pluck('nom', 'id')->toArray(), 'recherche'],
             'statut'       => ['Statuts', Jobs::STATUTS, 'selection'],
         ];
@@ -145,8 +137,7 @@ class Accueil extends Component
     public function render()
     {
         return view('livewire.admin.accueil', [
-            'statsConceptionTotal'    => $this->statsConceptionTotal,
-            'statsConception'    => $this->statsConception,
+            'statsConception' => $this->statsConception,
             'items' => $this->items,
         ]);
     }

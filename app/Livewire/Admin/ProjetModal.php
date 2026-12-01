@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Categories_projets as Categories;
+use App\Models\Clients;
 use App\Models\Projets;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -12,22 +15,54 @@ class ProjetModal extends Component
     public string $titreModal = 'Nouveau projet';
     public string $boutonModal = 'Créer le projet';
     public ?int $projetId = null;
-    public ?string $imagePath = null;
-    public ?string $originalImagePath = null;
+    public ?string $cheminImage = null;
+    public ?string $cheminImageBase = null;
+
+    public array $suggestions = [
+        'clients'    => [],
+        'categories' => [],
+    ];
+
+    public array $projet = [
+        'titre'        => '',
+        'description'  => '',
+        'client_id'    => null,
+        'categorie_id' => null,
+    ];
+
+    public function mount(){
+        $this->chargerSuggestions();
+    }
+
+    private function chargerSuggestions() {
+        $this->suggestions = [
+            'clients'    => Clients::orderBy('nom')->pluck('nom', 'id')->toArray(),
+            'categories' => Categories::orderBy('nom')->pluck('nom', 'id')->toArray(),
+        ];
+    }
 
     #[On('ouvrir-ajout-projet')]
     public function ouvrirCreation(){
         $this->projetId = null;
         $this->titreModal = 'Nouveau projet';
         $this->boutonModal = 'Créer le projet';
-        $this->imagePath = null;
-        $this->originalImagePath = null;
+        $this->cheminImage = null;
+        $this->cheminImageBase = null;
+        $this->projet = [
+            'titre'        => '',
+            'description'  => '',
+            'client_id'    => null,
+            'categorie_id' => null,
+        ];
 
+        $this->chargerSuggestions();
+        $this->resetErrorBag();
         $this->dispatch('cropper-set-image', path: null, filename: null);
+        $this->dispatch('projet-charge');
     }
 
     #[On('modifier-projet')]
-    public function modifierProjet($idProjet) {
+    public function modifierProjet(int $idProjet) {
         $projet = Projets::find($idProjet);
 
         if (! $projet) {
@@ -37,46 +72,84 @@ class ProjetModal extends Component
         $this->projetId = $projet->id;
         $this->titreModal = 'Modifier le projet';
         $this->boutonModal = 'Modifier le projet';
-        $this->imagePath = $projet->image ?? null;
-        $this->originalImagePath = $this->imagePath;
+        $this->cheminImage = $projet->chemin_image ?? null;
+        $this->cheminImageBase = $this->cheminImage;
+        $this->projet = [
+            'titre'        => $projet->titre ?? $projet->nom ?? '',
+            'description'  => $projet->description ?? '',
+            'client_id'    => $projet->id_client ?? $projet->client_id ?? null,
+            'categorie_id' => $projet->id_categorie_projet ?? $projet->categorie_id ?? null,
+        ];
+
+        $this->chargerSuggestions();
+        $this->resetErrorBag();
 
         $this->dispatch(
             'cropper-set-image',
-            path: $this->imagePath,
+            path: $this->cheminImage,
             filename: 'projet-' . $projet->id
         );
+        $this->dispatch('projet-charge');
+    }
+
+    #[On('categorie-ajoutee')]
+    public function onCategorieAjoutee($id, $nom){
+        $this->chargerSuggestions();
+        $this->projet['categorie_id'] = $id;
+
+        $this->dispatch('categorie-selectionnee', id: $id, nom: $nom);
     }
 
     public function enregistrerProjet() {
-        // Déplace l'image 
-        $this->imagePath = ChampCropperImage::finaliserImage(
-            currentPath: $this->imagePath,
-            originalPath: $this->originalImagePath,
+        $this->validate([
+            'projet.titre'        => ['required', 'string', 'max:255'],
+            'projet.description'  => ['nullable', 'string'],
+            'projet.client_id'    => ['nullable', 'exists:clients,id'],
+            'projet.categorie_id' => ['nullable', Rule::exists('categories', 'id')],
+        ]);
+        $nomProjet = trim((string) ($this->projet['titre'] ?? ''));
+
+        // deplace image
+        $this->cheminImage = ChampCropperImage::finaliserImage(
+            currentPath: $this->cheminImage,
+            originalPath: $this->cheminImageBase,
             folder: 'projets',
-            filename: 'couverture-projet'
+            filename: $nomProjet !== '' ? $nomProjet : null
         );
 
-        $this->originalImagePath = $this->imagePath;
+        $this->cheminImageBase = $this->cheminImage;
 
-        /*if ($this->projetId) {
-            Projets::whereKey($this->projetId)->update([
-                'image' => $this->imagePath,
-            ]);
+        $donnees = [
+            'nom'          => $this->projet['titre'],
+            'description'  => $this->projet['description'],
+            'id_client'    => $this->projet['client_id'],
+            'id_categorie_projet' => $this->projet['categorie_id'],
+            'chemin_image'        => $this->cheminImage,
+        ];
+
+        if ($this->projetId) {
+            Projets::whereKey($this->projetId)->update($donnees);
         } else {
-            Projets::create([
-                'image' => $this->imagePath,
-            ]);
-        }*/
+            Projets::create($donnees);
+        }
 
+        $this->dispatch('projet-enregistre');
         $this->dispatch('fermer-ajout');
     }
 
-    public function reinitialiser(){
+    public function reinitialiser() {
         $this->projetId = null;
         $this->titreModal = 'Nouveau projet';
         $this->boutonModal = 'Créer le projet';
-        $this->imagePath = null;
-        $this->originalImagePath = null;
+        $this->cheminImage = null;
+        $this->cheminImageBase = null;
+        $this->projet = [
+            'titre'        => '',
+            'description'  => '',
+            'client_id'    => null,
+            'categorie_id' => null,
+        ];
+        $this->resetErrorBag();
     }
 
     public function render(): View
