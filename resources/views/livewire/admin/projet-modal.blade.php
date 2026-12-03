@@ -96,8 +96,11 @@
                     ratio="16/9"
                     folder="projets"
                     filename="couverture-projet"
-                    wire:model="imagePath"
+                    wire:model="cheminImage"
                 />
+                @error('cheminImage')
+                    <p class="{{ $aide }}">{{ $message }}</p>
+                @enderror
 
                 <div>
                     <label for="{{ $uid }}-titre-input" class="{{ $etiquette }}">Intitulé</label>
@@ -159,7 +162,7 @@
                             </button>
                         </div>
                         @error('projet.categorie_id')
-                            <p class="{{ $aide }}">{{ $message }}</p>
+                            <p class="{{ $aide }}">{{ $message }}</p> 
                         @enderror
                     </div>
                 </div>
@@ -177,5 +180,5 @@
         </div>
     </div>
 
-    <livewire:admin.option-rapide-modal />
+    <livewire:admin.option-rapide-modal :table="$table"/>
 </div>

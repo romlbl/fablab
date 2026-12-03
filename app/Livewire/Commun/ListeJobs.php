@@ -22,8 +22,7 @@ class ListeJobs extends Component
     #[Locked]
     public string $valeurTri = 'desc';
 
-    private function colonnesVisibles(): array
-    {
+    private function colonnesVisibles() {
         return match (session('auth_role')) {
             'client' => ['description', 'projet', 'machine', 'debut', 'fin', 'consommables', 'catégorie', 'statut'],
             'admin'  => ['description', 'projet', 'machine', 'debut', 'fin', 'consommables', 'catégorie', 'statut', 'client', 'prix', 'operateur', 'action'],
@@ -36,8 +35,7 @@ class ListeJobs extends Component
     {
     }
 
-    public function tri(string $champ): void
-    {
+    public function tri($champ){
         if (! in_array($champ, ['debut', 'fin'], true)) {
             return;
         }
@@ -47,8 +45,7 @@ class ListeJobs extends Component
     }
 
     // admin seulement
-    public function stopJob(int $idJob): void
-    {
+    public function stopJob( $idJob) {
         abort_unless(session('auth_role') === 'admin', 403);
 
         Jobs::where('id', $idJob)
@@ -56,8 +53,7 @@ class ListeJobs extends Component
             ->update(['statut' => 'arrêté', 'fin' => now()]);
     }
 
-    public function marquerJobTermine(int $jobId): void
-    {
+    public function marquerJobTermine($jobId) {
         Jobs::where('id', $jobId)
             ->visiblePar(session('auth_role'), session('auth_user_id'))
             ->where('statut', 'en cours')
@@ -65,8 +61,7 @@ class ListeJobs extends Component
             ->update(['statut' => 'terminé']);
     }
 
-    public function render()
-    {
+    public function render() {
         $jobs = Jobs::avecDetails()
             ->visiblePar(session('auth_role'), session('auth_user_id'))
             ->filtrer($this->filtres)

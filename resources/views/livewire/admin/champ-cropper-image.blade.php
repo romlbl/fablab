@@ -77,17 +77,13 @@
                         :src="imageSrc"
                         alt="Image à recadrer"
                         class="block max-w-full"
-                    >
+                    > 
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
                 <div class="flex items-center gap-1.5">
-                    <button type="button" x-on:click="zoom(0.1)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Zoom +</button>
-                    <button type="button" x-on:click="zoom(-0.1)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Zoom -</button>
-                    <button type="button" x-on:click="rotate(-90)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">↺ -90°</button>
-                    <button type="button" x-on:click="rotate(90)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">↻ +90°</button>
-                    <button type="button" x-on:click="reset()" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</button>
+                    <button type="button" x-on:click="rotate(90)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Rotation</button>
                 </div>
 
                 <div class="flex items-center gap-2">

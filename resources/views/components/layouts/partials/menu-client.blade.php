@@ -29,9 +29,6 @@
                 @php $actif = request()->routeIs($lien['pattern']); @endphp
                 <a href="{{ route($lien['route']) }}" class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold {{ $actif ? 'font-bold  bg-[#10203E] text-white shadow-sm transition-all' : ' text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900' }}">
                     <span>{{ $lien['label'] }}</span>
-                    @if ($lien['route'] === 'client.accueil')
-                        <livewire:commun.badge-arretes />
-                    @endif
                 </a>
             @endforeach
         </nav>

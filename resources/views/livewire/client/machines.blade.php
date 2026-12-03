@@ -12,7 +12,7 @@
         </div>
 
     </section>
-
+ 
     <section class="w-full flex flex-col items-center md:items-start md:flex-row md:flex-wrap gap-6 p-2">
         @foreach ($this->resultats as $machine)
             <x-cartes.machine-carte :machine="$machine" :key="'results-' . md5($search)" />

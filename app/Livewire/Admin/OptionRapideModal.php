@@ -2,7 +2,8 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\Categories_projets as Categories;
+use App\Models\Categories_projets;
+use App\Models\Categories;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
@@ -12,11 +13,18 @@ class OptionRapideModal extends Component
 {
     public bool $ouverte = false;
     public string $nom = '';
+    public string $table = 'categories_projets';
+    public string $titre = 'Nouvelle catégorie';
+    public bool $typeMachine = true;
+
+    public function mount($table = 'categories_projets' ){
+        $this->table = $table;
+    }
 
     #[On('ouvrir-option-rapide-categorie')]
     public function ouvrir($suggestionNom = null){
         $this->resetValidation();
-        $this->nom = trim((string) $suggestionNom);
+        $this->nom = trim((string) $suggestionNom); 
         $this->ouverte = true;
     }
 
@@ -36,9 +44,16 @@ class OptionRapideModal extends Component
 
         $nomPropre = trim($this->nom);
 
-        $categorie = Categories::firstOrCreate(
-            ['nom' => $nomPropre],
-        );
+        if($this->table === "categories_projets" ){
+            $categorie = Categories_projets::firstOrCreate(
+                ['nom' => $nomPropre],
+            );
+        }elseif($this->table === "categories" ){
+            $categorie = Categories::firstOrCreate(
+                ['nom' => $nomPropre],
+                ['type' => $this->typeMachine ? 'machine': 'humain'],
+            );
+        }
 
         $this->dispatch('categorie-ajoutee', id: $categorie->id, nom: $categorie->nom);
         $this->fermer();

@@ -20,7 +20,7 @@
             @endif
 
         @endforeach
-
+ 
         @if ($slider)
             <x-champ-slider wire:key="filtre-slider" :libelle="$slider['libelle']" :modele-min="$slider['min']" :modele-max="$slider['max']" :plafond="$slider['plafond']" />
         @endif

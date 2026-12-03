@@ -12,7 +12,7 @@ use App\Models\Categories_projets;
 use App\Models\Jobs;
 use App\Models\Collaborateurs;
 use App\Models\Machines;
-use App\Models\Consommables;
+use App\Models\Consommables; 
 
 class Projets extends Model
 {

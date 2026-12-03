@@ -14,6 +14,7 @@ class ProjetModal extends Component
 {
     public string $titreModal = 'Nouveau projet';
     public string $boutonModal = 'Créer le projet';
+    public $table = "categories_projets";
     public ?int $projetId = null;
     public ?string $cheminImage = null;
     public ?string $cheminImageBase = null;
@@ -62,7 +63,7 @@ class ProjetModal extends Component
     }
 
     #[On('modifier-projet')]
-    public function modifierProjet(int $idProjet) {
+    public function modifierProjet($idProjet) {
         $projet = Projets::find($idProjet);
 
         if (! $projet) {
@@ -71,7 +72,7 @@ class ProjetModal extends Component
 
         $this->projetId = $projet->id;
         $this->titreModal = 'Modifier le projet';
-        $this->boutonModal = 'Modifier le projet';
+        $this->boutonModal = 'Enregistrer';
         $this->cheminImage = $projet->chemin_image ?? null;
         $this->cheminImageBase = $this->cheminImage;
         $this->projet = [
@@ -100,7 +101,7 @@ class ProjetModal extends Component
         $this->dispatch('categorie-selectionnee', id: $id, nom: $nom);
     }
 
-    public function enregistrerProjet() {
+    public function enregistrerProjet() { 
         $this->validate([
             'projet.titre'        => ['required', 'string', 'max:255'],
             'projet.description'  => ['nullable', 'string'],

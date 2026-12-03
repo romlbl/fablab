@@ -85,7 +85,6 @@ class Projets extends Component
         $this->projets = ProjetsModel::avecDetails()
             ->filtrer($this->filtres)
             ->rechercher($this->search)
-            ->whereNull('date_archive')
             ->orderBy('nom')
             ->get();
 

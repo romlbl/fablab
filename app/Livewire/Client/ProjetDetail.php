@@ -63,6 +63,7 @@ class ProjetDetail extends Component
                     'catégorie' => $conso->categorie->nom ?? '',
                     'quantité'  => $lignes->sum('quantite'),
                     'unité'     => $conso->uniteObjet->unite ?? '',
+                    'cout_tot'  => $conso->prix_unite * $lignes->sum('quantite'),
                 ];
             })
             ->values()

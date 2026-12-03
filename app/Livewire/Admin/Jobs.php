@@ -21,16 +21,6 @@ class Jobs extends Component
     public ?Collaborateurs $admin = null;
     public array $valeursDefaults = [];
     public string $recherche = '';
-
-
-    public function mount() {
-        // admin connecté et non archivé, sinon accès refusé
-        $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
-        abort_unless($this->admin, 403);
-        
-        $this->valeursDefaults["operateur_id"] = $this->admin->id;
-    }
-
     public array $filtres = [
         'machines'     => [],
         'categories'   => [],
@@ -42,6 +32,15 @@ class Jobs extends Component
         'dateDebut'    => null,
         'dateFin'      => null,
     ];
+
+    public function mount() {
+        // admin connecté et non archivé, sinon accès refusé
+        $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
+        abort_unless($this->admin, 403);
+        
+        $this->valeursDefaults["operateur_id"] = $this->admin->id;
+    }
+
 
     #[Computed]
     public function items(){

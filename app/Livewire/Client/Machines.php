@@ -22,28 +22,19 @@ class Machines extends Component
     }
 
     #[Computed]
-    public function resultats() {
-        $query = MachinesModel::query()->with('categorie');
-        $terme = trim($this->search);
-
-        if ($terme !== '') {
-            $echappe = addcslashes($terme, '%_\\');
-            $motif = '%' . $echappe . '%';
-
-            $query->where(function ($q) use ($motif) {
-                $q->where('nom', 'like', $motif)
-                    ->orWhere('description', 'like', $motif);
-            });
-        }
-
+    public function resultats()
+    {
         $categoriesIds = array_values(array_map('intval', array_filter($this->filtreCategories)));
+        $this->machines = MachinesModel::avecDetails()
+            ->filtrer(['categories' => $categoriesIds])
+            ->rechercher($this->search)
+            ->whereNull('date_archive')
+            ->orderBy('nom')
+            ->get();
 
-        if ($categoriesIds !== []) {
-            $query->whereIn('id_categorie', $categoriesIds);
-        }
-
-        return $query->orderBy('nom')->get();
+        return $this->machines;
     }
+
 
     public function render()
     {

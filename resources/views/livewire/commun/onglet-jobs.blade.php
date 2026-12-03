@@ -15,7 +15,7 @@ x-data="{ modalFiltres: false, modalExport : false, modalAjout : false }"
                 <x-icones.telecharger class="w-4 h-4" />
                 <span>Exporter</span>
             </button>
-            <button type="button" @click="modalAjout = true"  class="flex-1 md:flex-none inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 md:py-2 rounded-xl text-sm font-semibold text-white bg-[#10203E] hover:bg-[#004e60] hover:cursor-pointer shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E] focus-visible:ring-offset-2">
+            <button type="button" @click="modalAjout = true" class="flex-1 md:flex-none inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 md:py-2 rounded-xl text-sm font-semibold text-white bg-[#10203E] hover:bg-[#004e60] hover:cursor-pointer shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E] focus-visible:ring-offset-2">
                 <x-icones.ajouter class="w-4 h-4" />
                 <span>Ajouter un job</span>
             </button>

@@ -34,7 +34,7 @@
 
         @if (!empty($projet->description))
             <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
-                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed font-body">
+                <p class="max-h-[4.5rem] min-w-0 overflow-x-hidden overflow-y-auto break-words text-xs sm:text-sm text-slate-500 leading-relaxed font-body">
                     {{ $projet->description }}
                 </p>
             </div>
