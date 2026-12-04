@@ -3,7 +3,7 @@
 namespace App\Livewire\Admin;
 
 use Livewire\Component;
-use Livewire\Attributes\Computed;
+use Livewire\Attributes\Computed; 
 use Livewire\Attributes\On;
 use App\Models\Collaborateurs;
 use App\Models\Categories;

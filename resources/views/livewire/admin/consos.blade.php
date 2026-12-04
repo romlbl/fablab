@@ -5,7 +5,7 @@
     @fermer-details.window="modalDetails = false" 
     @ouvrir-details.window="modalDetails = true" 
     @keydown.escape.window="modalFiltres = false, modalAjout = false, modalDetails = false">
-
+ 
     <section>
         <div class="max-w-2xl mx-auto">
             <div class="relative flex items-center bg-surface-container-lowest rounded-full shadow-card border border-slate-200/80 px-4 py-3 sm:py-2.5">
