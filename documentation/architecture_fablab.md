@@ -299,7 +299,7 @@ La base de données peut être modifiée en fonctions de vos réponses aux quest
 | id_unite | int | obligatoire, clé secondaire|
 | fournisseur | string | nullable |
 | prix_unite | decimal | nullable |
-| format_brute_vente | string | nullable |
+| format     | int | nullable |
 | date_creation | datetime | obligatoire (automatique) |
 | date_archive | datetime | nullable |
  

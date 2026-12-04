@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Categories;
+use App\Models\Format;
 use App\Models\Unites;
 use App\Models\Job_consommables;
 use App\Models\Jobs;
@@ -32,7 +33,7 @@ class Consommables extends Model
         'id_unite',
         'fournisseur',
         'prix_unite',
-        'format_brute_vente', // brut*
+        'id_format',
         'chemin_image'
     ];
 
@@ -40,6 +41,11 @@ class Consommables extends Model
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(Categories::class, 'id_categorie');
+    }
+
+    public function format(): BelongsTo
+    {
+        return $this->belongsTo(Format::class, 'id_format');
     }
 
     public function uniteObjet(): BelongsTo

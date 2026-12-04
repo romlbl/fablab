@@ -68,7 +68,7 @@
                                     <div class="min-w-0">
                                         <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Format brut de vente</p>
                                         <p class="mt-1 break-words text-sm font-medium text-slate-700">
-                                            {{ filled($conso->format_brute_vente) ? $conso->format_brute_vente : 'Non renseigné' }}
+                                            {{ filled($conso->format->nom) ? $conso->format->nom : 'Non renseigné' }}
                                         </p>
                                     </div>
                                 </div>

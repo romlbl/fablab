@@ -60,6 +60,7 @@ class Consos extends Component
         $this->resultats();
     }
 
+    #[On('conso-enregistre')]
     public function rafraichirListeConsommables() {
         $this->resultats();
     }

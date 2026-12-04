@@ -10,6 +10,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Collaborateurs extends Model
 {
+
+    protected $table = 'collaborateurs';
+
+    protected $fillable = [
+        'nom',
+        'type',
+        'mdp_hash',
+        'date_creation',
+        'date_archive',
+    ];
+
+    protected $hidden = [
+        'mdp_hash',
+    ];
+
     //relations table
     public function jobs(): HasMany
     {
@@ -33,20 +48,6 @@ class Collaborateurs extends Model
             ->groupBy('projets.id')
             ->orderByDesc('nb_jobs_operateur');
     }
-
-    protected $table = 'collaborateurs';
-
-    protected $fillable = [
-        'nom',
-        'type',
-        'mdp_hash',
-        'date_creation',
-        'date_archive',
-    ];
-
-    protected $hidden = [
-        'mdp_hash',
-    ];
 
     protected function casts(): array
     {

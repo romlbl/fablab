@@ -4,6 +4,7 @@ use App\Models\Categories;
 use App\Models\Categories_projets;
 use App\Models\Fournisseurs;
 use App\Models\Unites;
+use App\Models\Format;
 
 return [
     'categorie_projet' => [
@@ -76,4 +77,20 @@ return [
         'min_message' => 'Le nom doit contenir au moins 2 caractères.',
         'afficher_type_machine' => false,
     ],
+    
+    'format' => [
+        'model' => Format::class,
+        'table' => 'formats', 
+        'champ' => 'format',
+        'cle_suggestions' => 'formats',
+        'colonne_nom' => 'nom',
+        'colonne_ordre' => 'nom',
+        'titre' => 'Nouveau format',
+        'label' => 'Nom du format',
+        'requis_message' => 'Veuillez saisir un nom de format.',
+        'min_message' => 'Le format doit contenir au moins 1 caractère.',
+        'min_longueur' => 1,
+        'afficher_type_machine' => false,
+    ],
+
 ];

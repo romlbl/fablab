@@ -17,18 +17,19 @@
     x-data="{
         active: null,
         conso: $wire.$entangle('conso'),
-        saisie: { categorie: '', unite: '', fournisseur: '' },
+        saisie: { categorie: '', unite: '', fournisseur: '', format: '' },
 
         init() {
             this.reinitialiser();
             this.syncChamp('categorie', 'categories');
             this.syncChamp('unite', 'unites');
             this.syncChamp('fournisseur', 'fournisseurs');
+            this.syncChamp('format', 'formats');
         },
 
         reinitialiser() {
             this.active = null;
-            this.saisie = { categorie: '', unite: '', fournisseur: '' };
+            this.saisie = { categorie: '', unite: '', fournisseur: '', format: '' };
         },
 
         syncChamp(champ, listeNom) {
@@ -125,105 +126,125 @@
                             @enderror
                         </div>
 
-                        <!-- Prix unitaire et Catégorie côte à côte -->
+                        <!-- suggestion catégorie -->
+                        <div class="relative" @click.outside="active === 'categorie' && (active = null)">
+                            <label for="{{ $uid }}-categorie" class="{{ $etiquette }}">Catégorie</label>
+                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off"
+                                x-model="saisie.categorie"
+                                @focus="active = 'categorie'"
+                                @input="saisir('categorie', 'categories', $event.target.value)"
+                                @keydown.enter="choisirPremier($event, 'categorie', 'categories')"
+                                @keydown.escape="active = null">
+                            <p x-show="saisie.categorie.trim() && conso.categorie_id === null && active !== 'categorie'" x-cloak style="display: none;" class="{{ $aide }}">
+                                Choisissez une valeur dans la liste ou ajoutez-en une.
+                            </p>
+                            <div x-show="active === 'categorie'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                                <template x-for="option in options('categories', saisie.categorie)" :key="option.id">
+                                    <button type="button" x-text="option.nom" @click="choisir('categorie', option)" class="{{ $optionSuggestion }}"></button>
+                                </template>
+
+                                <button type="button" @click="ouvrirAjoutOption('categorie_conso', 'categorie')" class="{{ $boutonAjoutRapide }}">
+                                    <span aria-hidden="true">+</span>
+                                    <span>Ajouter une catégorie</span>
+                                </button>
+                            </div>
+                            @error('conso.categorie_id')
+                                <p class="{{ $aide }}">{{ $message }}</p>
+                            @enderror
+                        </div>
+
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div class="min-w-0">
+                            <!-- suggestion unité -->
+                            <div class="relative" @click.outside="active === 'unite' && (active = null)">
+                                <label for="{{ $uid }}-unite" class="{{ $etiquette }}">Unité</label>
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-unite" autocomplete="off"
+                                    x-model="saisie.unite"
+                                    @focus="active = 'unite'"
+                                    @input="saisir('unite', 'unites', $event.target.value)"
+                                    @keydown.enter="choisirPremier($event, 'unite', 'unites')"
+                                    @keydown.escape="active = null">
+                                <p x-show="saisie.unite.trim() && conso.unite_id === null && active !== 'unite'" x-cloak style="display: none;" class="{{ $aide }}">
+                                    Choisissez une valeur dans la liste ou ajoutez-en une.
+                                </p>
+                                <div x-show="active === 'unite'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                                    <template x-for="option in options('unites', saisie.unite)" :key="option.id">
+                                        <button type="button" x-text="option.nom" @click="choisir('unite', option)" class="{{ $optionSuggestion }}"></button>
+                                    </template>
+
+                                    <button type="button" @click="ouvrirAjoutOption('unite', 'unite')" class="{{ $boutonAjoutRapide }}">
+                                        <span aria-hidden="true">+</span>
+                                        <span>Ajouter une unité</span>
+                                    </button>
+                                </div>
+                                @error('conso.unite_id')
+                                    <p class="{{ $aide }}">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <!-- suggestion fournisseur -->
+                            <div class="relative" @click.outside="active === 'fournisseur' && (active = null)">
+                                <label for="{{ $uid }}-fournisseur" class="{{ $etiquette }}">Fournisseur</label>
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-fournisseur" autocomplete="off"
+                                    x-model="saisie.fournisseur"
+                                    @focus="active = 'fournisseur'"
+                                    @input="saisir('fournisseur', 'fournisseurs', $event.target.value)"
+                                    @keydown.enter="choisirPremier($event, 'fournisseur', 'fournisseurs')"
+                                    @keydown.escape="active = null">
+                                <p x-show="saisie.fournisseur.trim() && conso.fournisseur_id === null && active !== 'fournisseur'" x-cloak style="display: none;" class="{{ $aide }}">
+                                    Choisissez une valeur dans la liste ou ajoutez-en un.
+                                </p>
+                                <div x-show="active === 'fournisseur'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                                    <template x-for="option in options('fournisseurs', saisie.fournisseur)" :key="option.id">
+                                        <button type="button" x-text="option.nom" @click="choisir('fournisseur', option)" class="{{ $optionSuggestion }}"></button>
+                                    </template>
+
+                                    <button type="button" @click="ouvrirAjoutOption('fournisseur', 'fournisseur')" class="{{ $boutonAjoutRapide }}">
+                                        <span aria-hidden="true">+</span>
+                                        <span>Ajouter un fournisseur</span>
+                                    </button>
+                                </div>
+                                @error('conso.fournisseur_id')
+                                    <p class="{{ $aide }}">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <!-- suggestion format -->
+                            <div class="relative" @click.outside="active === 'format' && (active = null)">
+                                <label for="{{ $uid }}-format" class="{{ $etiquette }}">Format</label>
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-format" autocomplete="off"
+                                    x-model="saisie.format"
+                                    @focus="active = 'format'"
+                                    @input="saisir('format', 'formats', $event.target.value)"
+                                    @keydown.enter="choisirPremier($event, 'format', 'formats')"
+                                    @keydown.escape="active = null">
+                                <p x-show="saisie.format.trim() && conso.format_id === null && active !== 'format'" x-cloak style="display: none;" class="{{ $aide }}">
+                                    Choisissez une valeur dans la liste ou ajoutez-en un.
+                                </p>
+                                <div x-show="active === 'format'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                                    <template x-for="option in options('formats', saisie.format)" :key="option.id">
+                                        <button type="button" x-text="option.nom" @click="choisir('format', option)" class="{{ $optionSuggestion }}"></button>
+                                    </template>
+
+                                    <button type="button" @click="ouvrirAjoutOption('format', 'format')" class="{{ $boutonAjoutRapide }}">
+                                        <span aria-hidden="true">+</span>
+                                        <span>Ajouter un format</span>
+                                    </button>
+                                </div>
+                                @error('conso.format_id')
+                                    <p class="{{ $aide }}">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <!-- prix unitaire -->
+                            <div>
                                 <label for="{{ $uid }}-prix" class="{{ $etiquette }}">Prix unitaire</label>
-                                <input id="{{ $uid }}-prix" type="number" step="0.001" min="0" x-model="conso.prix" class="{{ $champ }}">
+                                <input id="{{ $uid }}-prix" type="number" step="0.001" min="0" inputmode="decimal" x-model="conso.prix" placeholder="0.000" class="{{ $champ }}">
                                 @error('conso.prix')
                                     <p class="{{ $aide }}">{{ $message }}</p>
                                 @enderror
                             </div>
-
-                            <!-- suggestion catégorie -->
-                            <div class="relative min-w-0" @click.outside="active === 'categorie' && (active = null)">
-                                <label for="{{ $uid }}-categorie" class="{{ $etiquette }}">Catégorie</label>
-                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off"
-                                    x-model="saisie.categorie"
-                                    @focus="active = 'categorie'"
-                                    @input="saisir('categorie', 'categories', $event.target.value)"
-                                    @keydown.enter="choisirPremier($event, 'categorie', 'categories')"
-                                    @keydown.escape="active = null">
-                                <p x-show="saisie.categorie.trim() && conso.categorie_id === null && active !== 'categorie'" x-cloak style="display: none;" class="{{ $aide }}">
-                                    Choisissez une valeur dans la liste ou ajoutez-en une.
-                                </p>
-                                <div x-show="active === 'categorie'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
-                                    <template x-for="option in options('categories', saisie.categorie)" :key="option.id">
-                                        <button type="button" x-text="option.nom" @click="choisir('categorie', option)" class="{{ $optionSuggestion }}"></button>
-                                    </template>
-
-                                    <button type="button" @click="ouvrirAjoutOption('categorie_conso', 'categorie')" class="{{ $boutonAjoutRapide }}">
-                                        <span aria-hidden="true">+</span>
-                                        <span>Ajouter une catégorie</span>
-                                    </button>
-                                </div>
-                                @error('conso.categorie_id')
-                                    <p class="{{ $aide }}">{{ $message }}</p>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <!-- suggestion unité -->
-                        <div class="relative" @click.outside="active === 'unite' && (active = null)">
-                            <label for="{{ $uid }}-unite" class="{{ $etiquette }}">Unité</label>
-                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-unite" autocomplete="off"
-                                x-model="saisie.unite"
-                                @focus="active = 'unite'"
-                                @input="saisir('unite', 'unites', $event.target.value)"
-                                @keydown.enter="choisirPremier($event, 'unite', 'unites')"
-                                @keydown.escape="active = null">
-                            <p x-show="saisie.unite.trim() && conso.unite_id === null && active !== 'unite'" x-cloak style="display: none;" class="{{ $aide }}">
-                                Choisissez une valeur dans la liste ou ajoutez-en une.
-                            </p>
-                            <div x-show="active === 'unite'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
-                                <template x-for="option in options('unites', saisie.unite)" :key="option.id">
-                                    <button type="button" x-text="option.nom" @click="choisir('unite', option)" class="{{ $optionSuggestion }}"></button>
-                                </template>
-
-                                <button type="button" @click="ouvrirAjoutOption('unite', 'unite')" class="{{ $boutonAjoutRapide }}">
-                                    <span aria-hidden="true">+</span>
-                                    <span>Ajouter une unité</span>
-                                </button>
-                            </div>
-                            @error('conso.unite_id')
-                                <p class="{{ $aide }}">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- suggestion fournisseur (ligne complète) -->
-                        <div class="relative" @click.outside="active === 'fournisseur' && (active = null)">
-                            <label for="{{ $uid }}-fournisseur" class="{{ $etiquette }}">Fournisseur</label>
-                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-fournisseur" autocomplete="off"
-                                x-model="saisie.fournisseur"
-                                @focus="active = 'fournisseur'"
-                                @input="saisir('fournisseur', 'fournisseurs', $event.target.value)"
-                                @keydown.enter="choisirPremier($event, 'fournisseur', 'fournisseurs')"
-                                @keydown.escape="active = null">
-                            <p x-show="saisie.fournisseur.trim() && conso.fournisseur_id === null && active !== 'fournisseur'" x-cloak style="display: none;" class="{{ $aide }}">
-                                Choisissez une valeur dans la liste ou ajoutez-en un.
-                            </p>
-                            <div x-show="active === 'fournisseur'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
-                                <template x-for="option in options('fournisseurs', saisie.fournisseur)" :key="option.id">
-                                    <button type="button" x-text="option.nom" @click="choisir('fournisseur', option)" class="{{ $optionSuggestion }}"></button>
-                                </template>
-
-                                <button type="button" @click="ouvrirAjoutOption('fournisseur', 'fournisseur')" class="{{ $boutonAjoutRapide }}">
-                                    <span aria-hidden="true">+</span>
-                                    <span>Ajouter un fournisseur</span>
-                                </button>
-                            </div>
-                            @error('conso.fournisseur_id')
-                                <p class="{{ $aide }}">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Format brut de vente (ligne complète) -->
-                        <div>
-                            <label for="{{ $uid }}-format" class="{{ $etiquette }}">Format brut de vente</label>
-                            <input id="{{ $uid }}-format" type="text" x-model="conso.format" class="{{ $champ }}">
-                            @error('conso.format')
-                                <p class="{{ $aide }}">{{ $message }}</p>
-                            @enderror
                         </div>
                     </div>
                 </div>

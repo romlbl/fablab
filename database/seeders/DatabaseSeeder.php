@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Clients;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use App\Models\Clients;
-use Illuminate\Support\Facades\Crypt;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,6 +14,8 @@ class DatabaseSeeder extends Seeder
     private array $cat = [];
     private array $machineCat = [];
     private array $unite = [];
+    private array $format = [];
+    private array $typeCollab = [];
     private array $typeClient = [];
     private array $catProjet = [];
     private array $collab = [];
@@ -49,13 +50,19 @@ class DatabaseSeeder extends Seeder
         foreach (['g', 'm²', 'm'] as $u) {
             $this->unite[$u] = $this->ajouter('unites', ['unite' => $u]);
         }
+        foreach (['Bobine', 'Plaque', 'Rouleau', 'Flacon'] as $f) {
+            $this->format[$f] = $this->ajouter('formats', ['nom' => $f]);
+        }
+        foreach (['contrat etudiant', 'permanent'] as $tc) {
+            $this->typeCollab[$tc] = $this->ajouter('type_collabs', ['nom' => $tc]);
+        }
         foreach (['PO', 'interne', 'externe'] as $t) {
             $this->typeClient[$t] = $this->ajouter('types_clients', ['nom' => $t]);
         }
         foreach (['projet ouvert', 'interne', 'externe'] as $c) {
             $this->catProjet[$c] = $this->ajouter('categories_projets', ['nom' => $c]);
         }
-        foreach (['Impression 3D FDM', 'Découpe laser', 'Thermoformage', 'CNC routeur', 'Imprimante vinyle', 'Scanner', 'Impression 3D résine'] as $c) {
+        foreach (['Impression 3D FDM', 'Découpe laser', 'CNC routeur', 'Imprimante vinyle', 'Scanner', 'Impression 3D résine'] as $c) {
             $this->cat[$c] = $this->ajouter('categories', ['nom' => $c, 'type' => 'machine']);
         }
         foreach (['CAO', 'MO'] as $c) {
@@ -65,13 +72,19 @@ class DatabaseSeeder extends Seeder
 
     private function collaborateurs(): void
     {
-        $liste = ['Romain' => 'contrat etudiant', 'Hadrien' => null, 'Jorge' => null, 'Sylvain' => null, 'Fabrice' => null];
+        $liste = [
+            'Romain' => 'contrat etudiant',
+            'Hadrien' => null,
+            'Jorge' => null,
+            'Sylvain' => null,
+            'Fabrice' => null,
+        ];
 
         foreach ($liste as $nom => $type) {
             $mdp = $nom;
             $this->collab[$nom] = $this->ajouter('collaborateurs', [
                 'nom' => $nom,
-                'type' => $type,
+                'id_type' => $type ? $this->typeCollab[$type] : null,
                 'mdp_hash' => Hash::make($mdp),
                 'date_creation' => now(),
             ]);
@@ -82,16 +95,11 @@ class DatabaseSeeder extends Seeder
     private function machines(): void
     {
         $liste = [
-            'Impression 3D FDM' => [
-                'ZORTRAX_M300', 'ZORTRAX_M200', 'Mark_2', 'Bambulab X2d', 'Bambulab H2C', 'Bambulab H2D pro',
-                'Anycubic Kobra 2 max 1', 'Anycubic Kobra 2 max 2', 'Mark_1', 'MAKERBOT_Z18',
-                'MAKERBOT_Replicator', 'MAKERBOT_2X', 'MAKERBOT', 'TOBECA', 'Dagoma',
-            ],
-            'Découpe laser' => ['TROTEC', 'EPILOG', 'ARKETYPE'],
-            'Thermoformage' => ['Thermoformeuse'],
-            'CNC routeur' => ['STRATOCONCEPTION', 'CHARLY'],
-            'Imprimante vinyle' => ['BN20A', 'BN20'],
-            'Scanner' => ['GOSCAN', 'Shinning scan', 'FARO'],
+            'Impression 3D FDM' => ['ZORTRAX_M300', 'Bambulab X2d', 'Anycubic Kobra 2 max 1'],
+            'Découpe laser' => ['TROTEC', 'EPILOG'],
+            'CNC routeur' => ['CHARLY'],
+            'Imprimante vinyle' => ['BN20A'],
+            'Scanner' => ['FARO'],
             'Impression 3D résine' => ['FORMLABS'],
         ];
 
@@ -109,37 +117,35 @@ class DatabaseSeeder extends Seeder
 
     private function consommables(): void
     {
-        // categorie => [unite, [[nom, prix ttc]]]
+        // categorie => [unite, format, [[nom, prix]]]
         $liste = [
-            'Impression 3D FDM' => ['g', [
-                ['PLA', 0.025], ['ABS', 0.025], ['HIPS', 0.025], ['TPU', 0.025], ['ASA', 0.030], ['PETG', 0.025],
+            'Impression 3D FDM' => ['g', 'Bobine', [
+                ['PLA', 0.025],
+                ['ABS', 0.025],
+                ['PETG', 0.025],
             ]],
-            'Découpe laser' => ['m²', [
-                ['Peuplier 3', 23], ['Peuplier 4', 26], ['Peuplier 5', 28], ['Peuplier 8', 35],
-                ['MDF 3', 17], ['MDF 4', 21], ['MDF 5', 24],
-                ['PMMA 3-Braxes', 18], ['PMMA 4-Braxes', 24], ['PMMA 5-Braxes', 30], ['PMMA 6-Braxes', 36],
-                ['PMMA 3', 98], ['PMMA 5', 150], ['PMMA 10', 270], ['PMMA 8', 240],
-                ['Trolase 0,8', 34], ['Trolase 1,2', 36], ['Trolase 3,6', 54],
-                ['Troglass 1,6', 37], ['Troglass 3', 52],
-                ['Feuille Résine Polyimide', 56], ['Érable trotec', 15], ['Bouleau trotec', 60],
-                ['Carton', 10], ['Cuir', 40], ['PU', 40],
+            'Découpe laser' => ['m²', 'Plaque', [
+                ['MDF 3', 17],
+                ['PMMA 3', 98],
             ]],
-            'CNC routeur' => ['m²', [
-                ['Médium 16', 9.95], ['Médium 18', 11], ['Médium 20', 12], ['Médium 22', 13.86],
-                ['Okoumé 15', 13.87], ['Okoumé 18', 20.40], ['Bouleau 15', 58.80], ['Bouleau 18', 68.40],
+            'CNC routeur' => ['m²', 'Plaque', [
+                ['Okoumé 15', 13.87],
             ]],
-            'Imprimante vinyle' => ['m', [['Stickers', 10], ['Bâche', 5], ['Flocage', 10]]],
-            'Impression 3D résine' => ['g', [
-                ['Résine blanche', 0.20], ['Résine transparente', 0.20], ['Résine grise', 0.20], ['Résine noire', 0.20],
+            'Imprimante vinyle' => ['m', 'Rouleau', [
+                ['Stickers', 10],
+            ]],
+            'Impression 3D résine' => ['g', 'Flacon', [
+                ['Résine grise', 0.20],
             ]],
         ];
 
-        foreach ($liste as $categorie => [$unite, $items]) {
+        foreach ($liste as $categorie => [$unite, $format, $items]) {
             foreach ($items as [$nom, $prix]) {
                 $id = $this->ajouter('consommables', [
                     'nom' => $nom,
                     'id_categorie' => $this->cat[$categorie],
                     'id_unite' => $this->unite[$unite],
+                    'id_format' => $this->format[$format],
                     'prix_unite' => $prix,
                     'date_creation' => now(),
                 ]);
@@ -162,6 +168,7 @@ class DatabaseSeeder extends Seeder
             'date_creation' => now(),
         ]);
     }
+
     private function creerProjet(string $cle, string $nom, int $idClient, string $categorie, ?string $description = null): void
     {
         $id = $this->ajouter('projets', [
@@ -177,25 +184,10 @@ class DatabaseSeeder extends Seeder
     private function projetsOuverts(): void
     {
         $po = [
-            1 => 'PQPM',
-            2 => 'Chercheurs au quotidien et explorateurs de demain',
-            3 => '#JeSuisIngenieurE',
-            4 => 'Speed Day Mine',
-            5 => 'Maison autonome',
-            6 => 'Animation Numérique',
-            7 => "Histoire et évolution de l'aéronautique",
-            8 => 'Potager Collectif Connecté POCOCO',
-            9 => "Handvers: Réalité virtuelle pour l'entrainement d'un gardien de Handball",
-            10 => 'Les objets techniques au cœur de la société',
-            11 => 'Du Potager à la Science : Cultivons la Curiosité !',
-            12 => 'Resin Less',
-            13 => "Développement durable, d'ambition personnelle et professionnelle",
-            15 => 'Tournoi féminin du sport et de la science',
-            16 => 'Les grandes découvertes et inventions',
-            17 => 'Femmes scientifiques : Sous leur regard',
-            18 => 'Ambassadrices IMT',
-            19 => "Réalisation d'un voilier radiocommandé",
-            20 => "La biodiversité à l'école",
+            1 => 'Maison autonome',
+            2 => 'Resin Less',
+            3 => "Handvers: Réalité virtuelle pour l'entrainement d'un gardien de Handball",
+            4 => 'La biodiversité à l\'école',
         ];
 
         // un po = un client (type PO) + un projet du même nom
@@ -207,7 +199,7 @@ class DatabaseSeeder extends Seeder
 
     private function projetsHorsPo(): void
     {
-        $internes = ['CERI MP', 'CERI SN', 'CERI EE', 'DMG', 'COM', 'DP', 'Autres', 'Incubés'];
+        $internes = ['CERI MP', 'CERI SN', 'Autres'];
         foreach ($internes as $nom) {
             $this->creerClient($nom, 'interne');
         }
@@ -215,10 +207,9 @@ class DatabaseSeeder extends Seeder
         // client externe => projets
         $externes = [
             'Ingersoll' => [],
-            'CHU Lille' => ['POC séparateur cellules', 'Fractionneur', 'Poches'],
-            'Musée de la Chartreuse' => ['Capteur plan relief', 'Animation plan relief', 'Aménagement scénographique'],
-            'Bibliothèque Douai' => ['Animation numérique'],
-            'Mairie' => ['Jeux échecs', 'Trophées gayant'],
+            'CHU Lille' => ['Fractionneur', 'Poches'],
+            'Musée de la Chartreuse' => ['Animation plan relief'],
+            'Mairie' => ['Jeux échecs'],
         ];
 
         foreach ($externes as $client => $projets) {
@@ -233,7 +224,6 @@ class DatabaseSeeder extends Seeder
     {
         $j = fn (int $jours, int $h) => now()->subDays($jours)->setTime($h, 0);
 
-        // job machine : catégorie = celle de la machine
         $this->job(['statut' => 'terminé', 'operateur' => 'Hadrien', 'machine' => 'FORMLABS', 'projet' => 'Resin Less',
             'description' => 'Tirage des pièces de test', 'debut' => $j(10, 9), 'minutes' => 240], ['Résine grise' => 85]);
 

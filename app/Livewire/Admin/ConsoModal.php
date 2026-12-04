@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Categories;
 use App\Models\Consommables;
+use App\Models\Format;
 use App\Models\Fournisseurs;
 use App\Models\Unites;
 use Illuminate\Contracts\View\View;
@@ -23,6 +24,7 @@ class ConsoModal extends Component
         'categories'   => [],
         'unites'       => [],
         'fournisseurs' => [],
+        'formats'      => [],
     ];
 
     public array $conso = [
@@ -31,24 +33,28 @@ class ConsoModal extends Component
         'categorie_id'   => null,
         'unite_id'       => null,
         'fournisseur_id' => null,
+        'format_id'      => null,
         'prix'           => null,
-        'format'         => '',
     ];
 
-    public function mount() {
+    public function mount(): void
+    {
         $this->chargerSuggestions();
     }
 
-    private function chargerSuggestions() {
+    private function chargerSuggestions(): void
+    {
         $this->suggestions = [
             'categories'   => Categories::orderBy('nom')->pluck('nom', 'id')->toArray(),
             'unites'       => Unites::orderBy('unite')->pluck('unite', 'id')->toArray(),
             'fournisseurs' => Fournisseurs::orderBy('nom')->pluck('nom', 'id')->toArray(),
+            'formats'      => Format::orderBy('nom')->pluck('nom', 'id')->toArray(),
         ];
     }
 
     #[On('ouvrir-ajout-conso')]
-    public function ouvrirCreation() {
+    public function ouvrirCreation(): void
+    {
         $this->consoId = null;
         $this->titreModal = 'Nouveau consommable';
         $this->boutonModal = 'Ajouter le consommable';
@@ -60,8 +66,8 @@ class ConsoModal extends Component
             'categorie_id'   => null,
             'unite_id'       => null,
             'fournisseur_id' => null,
+            'format_id'      => null,
             'prix'           => null,
-            'format'         => '',
         ];
 
         $this->chargerSuggestions();
@@ -71,7 +77,8 @@ class ConsoModal extends Component
     }
 
     #[On('modifier-conso')]
-    public function modifierConso($idConso) {
+    public function modifierConso($idConso): void
+    {
         $conso = Consommables::find($idConso);
 
         if (! $conso) {
@@ -89,8 +96,8 @@ class ConsoModal extends Component
             'categorie_id'   => $conso->id_categorie ?? $conso->categorie_id ?? null,
             'unite_id'       => $conso->id_unite ?? $conso->id_unit ?? $conso->unite_id ?? null,
             'fournisseur_id' => $conso->fournisseur ?? $conso->fournisseur_id ?? null,
+            'format_id'      => $conso->id_format ?? $conso->format_id ?? null,
             'prix'           => $conso->prix_unite ?? $conso->prix ?? null,
-            'format'         => $conso->format_brute_vente ?? $conso->format ?? '',
         ];
 
         $this->chargerSuggestions();
@@ -105,7 +112,8 @@ class ConsoModal extends Component
     }
 
     #[On('option-rapide-ajoutee')]
-    public function onOptionRapideAjoutee($champ, $id,  $nom){
+    public function onOptionRapideAjoutee(string $champ, int|string $id, string $nom): void
+    {
         $this->chargerSuggestions();
 
         $cleId = $champ . '_id';
@@ -115,15 +123,17 @@ class ConsoModal extends Component
         }
     }
 
-    public function enregistrerConso(){
+    public function enregistrerConso(): void
+    {
+
         $this->validate([
             'conso.nom'            => ['required', 'string', 'max:255'],
             'conso.description'    => ['nullable', 'string'],
             'conso.categorie_id'   => ['nullable', Rule::exists('categories', 'id')],
             'conso.unite_id'       => ['required', Rule::exists('unites', 'id')],
             'conso.fournisseur_id' => ['nullable', Rule::exists('fournisseurs', 'id')],
-            'conso.prix'           => ['nullable', 'numeric', 'min:0'],
-            'conso.format'         => ['nullable', 'string', 'max:255'],
+            'conso.format_id'      => ['nullable', Rule::exists('formats', 'id')],
+            'conso.prix'           => ['nullable', 'numeric', 'min:0', 'decimal:0,3'],
         ]);
 
         $nomConso = trim((string) ($this->conso['nom'] ?? ''));
@@ -138,14 +148,14 @@ class ConsoModal extends Component
         $this->cheminImageBase = $this->cheminImage;
 
         $donnees = [
-            'nom'                => $this->conso['nom'],
-            'description'        => $this->conso['description'],
-            'id_categorie'       => $this->conso['categorie_id'],
-            'chemin_image'       => $this->cheminImage,
-            'id_unite'           => $this->conso['unite_id'],
-            'fournisseur'        => $this->conso['fournisseur_id'],
-            'prix_unite'         => $this->conso['prix'],
-            'format_brute_vente' => $this->conso['format'],
+            'nom'          => $this->conso['nom'],
+            'description'  => $this->conso['description'],
+            'id_categorie' => $this->conso['categorie_id'],
+            'chemin_image' => $this->cheminImage,
+            'id_unite'     => $this->conso['unite_id'],
+            'fournisseur'  => $this->conso['fournisseur_id'],
+            'id_format'    => $this->conso['format_id'],
+            'prix_unite'   => $this->conso['prix'],
         ];
 
         if ($this->consoId) {
@@ -158,7 +168,8 @@ class ConsoModal extends Component
         $this->dispatch('fermer-ajout');
     }
 
-    public function reinitialiser(){
+    public function reinitialiser(): void
+    {
         $this->consoId = null;
         $this->titreModal = 'Nouveau consommable';
         $this->boutonModal = 'Ajouter le consommable';
@@ -170,13 +181,14 @@ class ConsoModal extends Component
             'categorie_id'   => null,
             'unite_id'       => null,
             'fournisseur_id' => null,
+            'format_id'      => null,
             'prix'           => null,
-            'format'         => '',
         ];
         $this->resetErrorBag();
     }
 
-    public function render(){
+    public function render(): View
+    {
         return view('livewire.admin.conso-modal');
     }
 }

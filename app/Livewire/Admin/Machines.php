@@ -52,11 +52,11 @@ class Machines extends Component
             $machine->date_archive = null;
         }
 
-        $machine->save();
+        $machine->save(); 
         $this->resultats();
     }
 
-     
+    #[On('machine-enregistre')]
     public function rafraichirListeMachines() {
         $this->resultats();
     }

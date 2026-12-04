@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('id_unite')->constrained('unites')->restrictOnDelete();
             $table->string('fournisseur')->nullable();
             $table->decimal('prix_unite', 10, 4)->nullable();
-            $table->string('format_brute_vente')->nullable();
+            $table->foreignId('id_format')->constrained('formats')->restrictOnDelete()->nullable();
             $table->timestamp('date_creation')->useCurrent();
             $table->timestamp('date_archive')->nullable();
             $table->timestamps();
