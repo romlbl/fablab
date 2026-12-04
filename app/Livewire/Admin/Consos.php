@@ -70,7 +70,7 @@ class Consos extends Component
             'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
             'visible'      => ['Visibilité', Consommables::STATUTS, 'selection'],
             'fournisseurs'  => ['Fournisseurs', Fournisseurs::pluck('nom', 'id')->toArray(), 'recherche'],
-            'unites'  =>      ['Unités', Fournisseurs::pluck('unite', 'id')->toArray(), 'recherche']
+            'unites'  =>      ['Unités', Unites::pluck('unite', 'id')->toArray(), 'recherche']
         ];
     }
 

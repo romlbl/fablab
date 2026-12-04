@@ -26,8 +26,7 @@ class MachineDetailModal extends Component
         'dateFin'   => null,
     ];
 
-    public function mount(): void
-    {
+    public function mount(){
         $debut = now()->subDays(7)->toDateString();
         $fin = now()->toDateString();
 
@@ -70,7 +69,7 @@ class MachineDetailModal extends Component
     }
 
     public function calculerHeures(){ 
-        if (! $this->machine) {
+        if (! $this->machine) { 
             $this->heuresCalcul = 0;
             return;
         }

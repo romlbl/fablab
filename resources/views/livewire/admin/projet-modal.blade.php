@@ -6,13 +6,14 @@
     $champAuto = 'w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-[#10203E] focus:bg-white focus:ring-2 focus:ring-[#10203E]/15';
     $boiteSuggestions = 'absolute left-0 right-0 z-50 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-card';
     $optionSuggestion = 'block w-full px-3.5 py-2.5 text-left text-sm text-slate-700 transition-colors sm:py-2 hover:bg-slate-50 hover:text-[#10203E] hover:cursor-pointer';
+    $boutonAjoutRapide = 'flex w-full items-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-[#10203E] transition-colors sm:py-2 hover:bg-slate-100 hover:text-[#004e60] hover:cursor-pointer';
     $aide = 'mt-1 text-xs text-rose-600';
 @endphp
 
 <div
     @projet-charge.window="$nextTick(() => init())"
     @fermer-ajout.window="$dispatch('cropper-discard'); reinitialiser(); $wire.reinitialiser();"
-    @categorie-selectionnee.window="saisie.categorie = $event.detail.nom; projet.categorie_id = $event.detail.id; active = null;"
+    @option-rapide-selectionnee.window="if (Object.prototype.hasOwnProperty.call(saisie, $event.detail.champ)) { saisie[$event.detail.champ] = $event.detail.nom; projet[$event.detail.champ + '_id'] = $event.detail.id; active = null; }"
     x-data="{
         active: null,
         projet: $wire.$entangle('projet'),
@@ -73,10 +74,11 @@
             this.choisir(champ, premier);
         },
 
-        ouvrirAjoutCategorie() {
+        ouvrirAjoutOption(type, champ) {
             this.active = null;
-            this.$dispatch('ouvrir-option-rapide-categorie', {
-                suggestionNom: this.saisie.categorie || ''
+            this.$dispatch('ouvrir-option-rapide', {
+                type,
+                suggestionNom: this.saisie[champ] || ''
             });
         }
     }"
@@ -104,7 +106,7 @@
 
                 <div>
                     <label for="{{ $uid }}-titre-input" class="{{ $etiquette }}">Intitulé</label>
-                    <input id="{{ $uid }}-titre-input" type="text" x-model="projet.titre" required class="{{ $champ }}" >
+                    <input id="{{ $uid }}-titre-input" type="text" x-model="projet.titre" required class="{{ $champ }}">
                     @error('projet.titre')
                         <p class="{{ $aide }}">{{ $message }}</p>
                     @enderror
@@ -112,7 +114,7 @@
 
                 <div>
                     <label for="{{ $uid }}-description" class="{{ $etiquette }}">Description</label>
-                    <textarea id="{{ $uid }}-description" rows="4" x-model="projet.description" class="{{ $champ }} resize-y" ></textarea>
+                    <textarea id="{{ $uid }}-description" rows="4" x-model="projet.description" class="{{ $champ }} resize-y"></textarea>
                     @error('projet.description')
                         <p class="{{ $aide }}">{{ $message }}</p>
                     @enderror
@@ -126,13 +128,13 @@
                             @focus="active = 'client'"
                             @input="saisir('client', 'clients', $event.target.value)"
                             @keydown.enter="choisirPremier($event, 'client', 'clients')"
-                            @keydown.escape="active = null" >
+                            @keydown.escape="active = null">
                         <p x-show="saisie.client.trim() && projet.client_id === null && active !== 'client'" x-cloak style="display: none;" class="{{ $aide }}">
                             Choisissez une valeur dans la liste.
                         </p>
-                        <div x-show="active === 'client' && options('clients', saisie.client).length"  x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                        <div x-show="active === 'client' && options('clients', saisie.client).length" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
                             <template x-for="option in options('clients', saisie.client)" :key="option.id">
-                                <button type="button" x-text="option.nom"  @click="choisir('client', option)"  class="{{ $optionSuggestion }}"></button>
+                                <button type="button" x-text="option.nom" @click="choisir('client', option)" class="{{ $optionSuggestion }}"></button>
                             </template>
                         </div>
                         @error('projet.client_id')
@@ -140,29 +142,29 @@
                         @enderror
                     </div>
 
-                    <!-- suggestion caté -->
+                    <!-- suggestion catégorie -->
                     <div class="relative" @click.outside="active === 'categorie' && (active = null)">
                         <label for="{{ $uid }}-categorie" class="{{ $etiquette }}">Catégorie</label>
-                        <input type="text"  class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off"  x-model="saisie.categorie"
+                        <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off" x-model="saisie.categorie"
                             @focus="active = 'categorie'"
                             @input="saisir('categorie', 'categories', $event.target.value)"
                             @keydown.enter="choisirPremier($event, 'categorie', 'categories')"
-                            @keydown.escape="active = null" >
+                            @keydown.escape="active = null">
                         <p x-show="saisie.categorie.trim() && projet.categorie_id === null && active !== 'categorie'" x-cloak style="display: none;" class="{{ $aide }}">
                             Choisissez une valeur dans la liste ou ajoutez-en une.
                         </p>
-                        <div x-show="active === 'categorie'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5" >
+                        <div x-show="active === 'categorie'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
                             <template x-for="option in options('categories', saisie.categorie)" :key="option.id">
-                                <button  type="button" x-text="option.nom"@click="choisir('categorie', option)" class="{{ $optionSuggestion }}" ></button>
+                                <button type="button" x-text="option.nom" @click="choisir('categorie', option)" class="{{ $optionSuggestion }}"></button>
                             </template>
 
-                            <button type="button" @click="ouvrirAjoutCategorie()"  class="flex w-full items-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-[#10203E] transition-colors sm:py-2 hover:bg-slate-100 hover:text-[#004e60] hover:cursor-pointer">
+                            <button type="button" @click="ouvrirAjoutOption('categorie_projet', 'categorie')" class="{{ $boutonAjoutRapide }}">
                                 <span aria-hidden="true">+</span>
                                 <span>Ajouter une catégorie</span>
                             </button>
                         </div>
                         @error('projet.categorie_id')
-                            <p class="{{ $aide }}">{{ $message }}</p> 
+                            <p class="{{ $aide }}">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
@@ -172,7 +174,7 @@
                 <button type="button" @click="$dispatch('fermer-ajout')" class="flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/60 hover:cursor-pointer hover:text-slate-900 sm:flex-none sm:py-2.5 sm:text-xs">
                     Annuler
                 </button>
-                <button type="submit"  form="{{ $uid }}-form" wire:loading.attr="disabled" wire:target="enregistrerProjet" class="flex-1 rounded-xl bg-[#10203E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#004e60] hover:cursor-pointer active:scale-95 disabled:opacity-60 sm:flex-none sm:py-2.5 sm:text-xs">
+                <button type="submit" form="{{ $uid }}-form" wire:loading.attr="disabled" wire:target="enregistrerProjet" class="flex-1 rounded-xl bg-[#10203E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#004e60] hover:cursor-pointer active:scale-95 disabled:opacity-60 sm:flex-none sm:py-2.5 sm:text-xs">
                     {{ $boutonModal }}
                 </button>
             </div>
@@ -180,5 +182,5 @@
         </div>
     </div>
 
-    <livewire:admin.option-rapide-modal :table="$table"/>
+    <livewire:admin.option-rapide-modal type="categorie_projet" />
 </div>

@@ -54,7 +54,7 @@
                         </div>
 
                         {{-- Barre d'onglets fixe --}}
-                        <div class="relative z-10 mt-8 flex border-b border-slate-200" role="tablist" aria-label="Informations de la machine">
+                        <div class="relative z-10 mt-8 flex border-b border-slate-200" >
                             <button type="button" wire:click="choisirOnglet('jobs')" class="px-4 py-3 text-sm font-bold transition-colors hover:cursor-pointer {{ $onglet === 'jobs' ? 'border-b-2 border-[#10203E] text-[#10203E]' : 'border-b-2 border-transparent text-slate-500 hover:text-slate-800' }}">
                                 Jobs récents
                             </button>
@@ -65,7 +65,7 @@
                     </div>
 
                     {{-- Seul le contenu de l'onglet scrolle --}}
-                    <div class="min-h-0 w-full flex-1 overflow-y-auto py-5 pb-6 text-sm text-slate-600 sm:pb-8" role="tabpanel">
+                    <div class="min-h-0 w-full flex-1 overflow-y-auto py-5 pb-6 text-sm text-slate-600 sm:pb-8" >
                         @if ($onglet === 'jobs')
                             <livewire:commun.liste-jobs :filtres="$filtres" page="machines" :key="'liste-jobs-' . md5(json_encode($filtres))" mode="tel"/>
                         @elseif ($onglet === 'consommables')
@@ -76,4 +76,4 @@
             </div>
         </div>
     @endif
-</div>
+</div> 

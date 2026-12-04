@@ -8,6 +8,11 @@ use App\Models\Consommables;
 
 class Unites extends Model
 {
+
+    protected $fillable = [
+        'unite'
+    ];
+
     //relations tables
     public function consommables(): HasMany
     {

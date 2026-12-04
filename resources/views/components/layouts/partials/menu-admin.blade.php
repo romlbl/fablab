@@ -6,7 +6,8 @@
         ['label' => 'Machines',       'route' => 'admin.machines',      'pattern' => 'admin.machines'],
         ['label' => 'Consommables',   'route' => 'admin.consos',        'pattern' => 'admin.consos'],
         ['label' => 'Collaborateurs', 'route' => 'admin.collabs',       'pattern' => 'admin.collabs'],
-        ['label' => 'Clients',        'route' => 'admin.clients',       'pattern' => 'admin.clients']
+        ['label' => 'Clients',        'route' => 'admin.clients',       'pattern' => 'admin.clients'],
+        ['label' => 'Bilan',          'route' => 'admin.bilan',         'pattern' => 'admin.bilan']
     ];
 @endphp
 

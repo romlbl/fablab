@@ -30,7 +30,7 @@
                         <div class="flex items-center justify-between gap-2 w-fit">
                             <div class="flex items-center space-x-1.5 min-w-0">
                                 <span class="{{ $jobConsommable->consommable?->nom ? 'text-slate-800' : 'text-slate-400' }} font-medium break-normal"> {{$jobConsommable->consommable?->nom ?: 'Aucun'}}</span>
-                                <span class="text-slate-800">·</span>
+                                <span class="text-slate-800">-</span>
                                 <span class="{{ $jobConsommable->quantite ? 'text-slate-800' : 'text-slate-400' }} whitespace-nowrap"> {{$jobConsommable->quantite ? $jobConsommable->quantite . $jobConsommable->consommable->uniteObjet->unite : 'Aucun'}}</span>
                             </div>
                             @if ($voir('prix'))

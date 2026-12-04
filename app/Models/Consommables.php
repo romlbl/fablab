@@ -62,6 +62,20 @@ class Consommables extends Model
         )->withPivot(['id', 'quantite', 'cout_tot']);
     }
 
+    public function QuantiteTotal($deb = null, $fin = null) {
+        $query = $this->jobs()->whereNotNull('jobs.debut');
+
+        if ($deb) {
+            $query->where('jobs.debut', '>=', Carbon::parse($deb)->startOfDay());
+        }
+
+        if ($fin) {
+            $query->where('jobs.debut', '<=', Carbon::parse($fin)->endOfDay());
+        }
+
+        return $query->sum('jobs_consommables.quantite');
+    }
+
     //scopes
     public function scopeAvecDetails($query){
         return $query->with(['categorie']);
@@ -69,6 +83,7 @@ class Consommables extends Model
 
     public function scopeFiltrer($query, $filtres){
         $categories = $filtres['categories'] ?? [];
+        $fournisseurs = $filtres['fournisseurs'] ?? [];
         $visible = $filtres['visible'] ?? [];
         $dateDebut = $filtres['dateDebut'] ?? null;
         $dateFin = $filtres['dateFin'] ?? null;
@@ -78,6 +93,7 @@ class Consommables extends Model
 
         return $query
             ->when($categories !== [], fn (Builder $q) => $q->whereIn('id_categorie', $categories))
+            ->when($fournisseurs !== [], fn (Builder $q) => $q->whereIn('fournisseur', $fournisseurs))
             ->when($inclutVisible && !$inclutArchive, fn (Builder $q) => $q->whereNull('date_archive'))
             ->when($inclutArchive && !$inclutVisible, fn (Builder $q) => $q->whereNotNull('date_archive'))
             ->when($dateDebut, fn (Builder $q) => $q->whereDate('date_creation', '>=', $dateDebut))
@@ -93,7 +109,8 @@ class Consommables extends Model
 
         return $query->where(function (Builder $q) use ($terme) {
             $q->where('nom', 'like', "%{$terme}%")
-                ->orWhere('description', 'like', "%{$terme}%");
+                ->orWhere('description', 'like', "%{$terme}%")
+                ->orWhere('fournisseur', 'like', "%{$terme}%");
         });
     }
 

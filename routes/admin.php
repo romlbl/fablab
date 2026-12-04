@@ -18,4 +18,5 @@ Route::middleware('admin')
         Route::view('/consos', 'pages.admin.consos')->name('consos');
         Route::view('/collabs', 'pages.admin.collabs')->name('collabs');
         Route::view('/clients', 'pages.admin.clients')->name('clients');
+        Route::view('/bilan', 'pages.admin.bilan')->name('bilan');
     });

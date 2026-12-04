@@ -6,19 +6,18 @@
     $champAuto = 'w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-[#10203E] focus:bg-white focus:ring-2 focus:ring-[#10203E]/15';
     $boiteSuggestions = 'absolute left-0 right-0 z-50 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-card';
     $optionSuggestion = 'block w-full px-3.5 py-2.5 text-left text-sm text-slate-700 transition-colors sm:py-2 hover:bg-slate-50 hover:text-[#10203E] hover:cursor-pointer';
+    $boutonAjoutRapide = 'flex w-full items-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-[#10203E] transition-colors sm:py-2 hover:bg-slate-100 hover:text-[#004e60] hover:cursor-pointer';
     $aide = 'mt-1 text-xs text-rose-600';
 @endphp
 
 <div
     @conso-charge.window="$nextTick(() => init())"
     @fermer-ajout.window="$dispatch('cropper-discard'); reinitialiser(); $wire.reinitialiser();"
-    @categorie-selectionnee.window="saisie.categorie = $event.detail.nom; conso.categorie_id = $event.detail.id; active = null;"
-    @unite-selectionnee.window="saisie.unite = $event.detail.nom; conso.unite_id = $event.detail.id; active = null;"
-    @fournisseur-selectionnee.window="saisie.fournisseur = $event.detail.nom; conso.fournisseur_id = $event.detail.id; active = null;"
+    @option-rapide-selectionnee.window="if (Object.prototype.hasOwnProperty.call(saisie, $event.detail.champ)) { saisie[$event.detail.champ] = $event.detail.nom; conso[$event.detail.champ + '_id'] = $event.detail.id; active = null; }"
     x-data="{
         active: null,
         conso: $wire.$entangle('conso'),
-        saisie: { categorie: '', unite: '', fournisseur: ''  },
+        saisie: { categorie: '', unite: '', fournisseur: '' },
 
         init() {
             this.reinitialiser();
@@ -29,7 +28,7 @@
 
         reinitialiser() {
             this.active = null;
-            this.saisie = { categorie: '', unite: '', fournisseur: ''  };
+            this.saisie = { categorie: '', unite: '', fournisseur: '' };
         },
 
         syncChamp(champ, listeNom) {
@@ -76,28 +75,14 @@
             this.choisir(champ, premier);
         },
 
-        ouvrirAjoutCategorie() {
+        ouvrirAjoutOption(type, champ) {
             this.active = null;
-            this.$dispatch('ouvrir-option-rapide-categorie', {
-                suggestionNom: this.saisie.categorie || ''
+            this.$dispatch('ouvrir-option-rapide', {
+                type,
+                suggestionNom: this.saisie[champ] || ''
             });
         }
-
-        ouvrirAjoutUnite() {
-            this.active = null;
-            this.$dispatch('ouvrir-option-rapide-categorie', {
-                suggestionNom: this.saisie.unite || ''
-            });
-        }
-    
-        ouvrirAjoutFournisseur() {
-            this.active = null;
-            this.$dispatch('ouvrir-option-rapide-categorie', {
-                suggestionNom: this.saisie.fournisseur || ''
-            });
-        }
-
-    }" 
+    }"
 >
     <div @click.self="$dispatch('fermer-ajout')" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 sm:p-6">
         <div class="my-auto flex h-[80dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]">
@@ -140,42 +125,53 @@
                             @enderror
                         </div>
 
-                        <!-- suggestion caté -->
-                        <div class="relative" @click.outside="active === 'categorie' && (active = null)">
-                            <label for="{{ $uid }}-categorie" class="{{ $etiquette }}">Catégorie</label>
-                            <input type="text" class="{{ $champAuto }}"id="{{ $uid }}-categorie" autocomplete="off"
-                                x-model="saisie.categorie"
-                                @focus="active = 'categorie'"
-                                @input="saisir('categorie', 'categories', $event.target.value)"
-                                @keydown.enter="choisirPremier($event, 'categorie', 'categories')"
-                                @keydown.escape="active = null" >
-                            <p x-show="saisie.categorie.trim() && conso.categorie_id === null && active !== 'categorie'" x-cloak style="display: none;" class="{{ $aide }}">
-                                Choisissez une valeur dans la liste ou ajoutez-en une.
-                            </p>
-                            <div x-show="active === 'categorie'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
-                                <template x-for="option in options('categories', saisie.categorie)" :key="option.id">
-                                    <button type="button" x-text="option.nom" @click="choisir('categorie', option)" class="{{ $optionSuggestion }}"></button>
-                                </template>
-
-                                <button type="button" @click="ouvrirAjoutCategorie()" class="flex w-full items-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-[#10203E] transition-colors sm:py-2 hover:bg-slate-100 hover:text-[#004e60] hover:cursor-pointer">
-                                    <span aria-hidden="true">+</span>
-                                    <span>Ajouter une catégorie</span>
-                                </button>
+                        <!-- Prix unitaire et Catégorie côte à côte -->
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="min-w-0">
+                                <label for="{{ $uid }}-prix" class="{{ $etiquette }}">Prix unitaire</label>
+                                <input id="{{ $uid }}-prix" type="number" step="0.001" min="0" x-model="conso.prix" class="{{ $champ }}">
+                                @error('conso.prix')
+                                    <p class="{{ $aide }}">{{ $message }}</p>
+                                @enderror
                             </div>
-                            @error('conso.categorie_id')
-                                <p class="{{ $aide }}">{{ $message }}</p>
-                            @enderror
+
+                            <!-- suggestion catégorie -->
+                            <div class="relative min-w-0" @click.outside="active === 'categorie' && (active = null)">
+                                <label for="{{ $uid }}-categorie" class="{{ $etiquette }}">Catégorie</label>
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off"
+                                    x-model="saisie.categorie"
+                                    @focus="active = 'categorie'"
+                                    @input="saisir('categorie', 'categories', $event.target.value)"
+                                    @keydown.enter="choisirPremier($event, 'categorie', 'categories')"
+                                    @keydown.escape="active = null">
+                                <p x-show="saisie.categorie.trim() && conso.categorie_id === null && active !== 'categorie'" x-cloak style="display: none;" class="{{ $aide }}">
+                                    Choisissez une valeur dans la liste ou ajoutez-en une.
+                                </p>
+                                <div x-show="active === 'categorie'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                                    <template x-for="option in options('categories', saisie.categorie)" :key="option.id">
+                                        <button type="button" x-text="option.nom" @click="choisir('categorie', option)" class="{{ $optionSuggestion }}"></button>
+                                    </template>
+
+                                    <button type="button" @click="ouvrirAjoutOption('categorie_conso', 'categorie')" class="{{ $boutonAjoutRapide }}">
+                                        <span aria-hidden="true">+</span>
+                                        <span>Ajouter une catégorie</span>
+                                    </button>
+                                </div>
+                                @error('conso.categorie_id')
+                                    <p class="{{ $aide }}">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
-                        <!-- suggestion unités -->
+                        <!-- suggestion unité -->
                         <div class="relative" @click.outside="active === 'unite' && (active = null)">
                             <label for="{{ $uid }}-unite" class="{{ $etiquette }}">Unité</label>
-                            <input type="text" class="{{ $champAuto }}"id="{{ $uid }}-unite" autocomplete="off"
+                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-unite" autocomplete="off"
                                 x-model="saisie.unite"
                                 @focus="active = 'unite'"
                                 @input="saisir('unite', 'unites', $event.target.value)"
                                 @keydown.enter="choisirPremier($event, 'unite', 'unites')"
-                                @keydown.escape="active = null" >
+                                @keydown.escape="active = null">
                             <p x-show="saisie.unite.trim() && conso.unite_id === null && active !== 'unite'" x-cloak style="display: none;" class="{{ $aide }}">
                                 Choisissez une valeur dans la liste ou ajoutez-en une.
                             </p>
@@ -184,7 +180,7 @@
                                     <button type="button" x-text="option.nom" @click="choisir('unite', option)" class="{{ $optionSuggestion }}"></button>
                                 </template>
 
-                                <button type="button" @click="ouvrirAjoutCategorie()" class="flex w-full items-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-[#10203E] transition-colors sm:py-2 hover:bg-slate-100 hover:text-[#004e60] hover:cursor-pointer">
+                                <button type="button" @click="ouvrirAjoutOption('unite', 'unite')" class="{{ $boutonAjoutRapide }}">
                                     <span aria-hidden="true">+</span>
                                     <span>Ajouter une unité</span>
                                 </button>
@@ -194,16 +190,50 @@
                             @enderror
                         </div>
 
+                        <!-- suggestion fournisseur (ligne complète) -->
+                        <div class="relative" @click.outside="active === 'fournisseur' && (active = null)">
+                            <label for="{{ $uid }}-fournisseur" class="{{ $etiquette }}">Fournisseur</label>
+                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-fournisseur" autocomplete="off"
+                                x-model="saisie.fournisseur"
+                                @focus="active = 'fournisseur'"
+                                @input="saisir('fournisseur', 'fournisseurs', $event.target.value)"
+                                @keydown.enter="choisirPremier($event, 'fournisseur', 'fournisseurs')"
+                                @keydown.escape="active = null">
+                            <p x-show="saisie.fournisseur.trim() && conso.fournisseur_id === null && active !== 'fournisseur'" x-cloak style="display: none;" class="{{ $aide }}">
+                                Choisissez une valeur dans la liste ou ajoutez-en un.
+                            </p>
+                            <div x-show="active === 'fournisseur'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                                <template x-for="option in options('fournisseurs', saisie.fournisseur)" :key="option.id">
+                                    <button type="button" x-text="option.nom" @click="choisir('fournisseur', option)" class="{{ $optionSuggestion }}"></button>
+                                </template>
+
+                                <button type="button" @click="ouvrirAjoutOption('fournisseur', 'fournisseur')" class="{{ $boutonAjoutRapide }}">
+                                    <span aria-hidden="true">+</span>
+                                    <span>Ajouter un fournisseur</span>
+                                </button>
+                            </div>
+                            @error('conso.fournisseur_id')
+                                <p class="{{ $aide }}">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Format brut de vente (ligne complète) -->
+                        <div>
+                            <label for="{{ $uid }}-format" class="{{ $etiquette }}">Format brut de vente</label>
+                            <input id="{{ $uid }}-format" type="text" x-model="conso.format" class="{{ $champ }}">
+                            @error('conso.format')
+                                <p class="{{ $aide }}">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
                 </div>
-
             </form>
 
             <div class="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/80 px-6 py-4 sm:px-8">
                 <button type="button" @click="$dispatch('fermer-ajout')" class="flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/60 hover:cursor-pointer hover:text-slate-900 sm:flex-none sm:py-2.5 sm:text-xs">
                     Annuler
                 </button>
-                <button type="submit"  form="{{ $uid }}-form" wire:loading.attr="disabled" wire:target="enregistrerConso" class="flex-1 rounded-xl bg-[#10203E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#004e60] hover:cursor-pointer active:scale-95 disabled:opacity-60 sm:flex-none sm:py-2.5 sm:text-xs">
+                <button type="submit" form="{{ $uid }}-form" wire:loading.attr="disabled" wire:target="enregistrerConso" class="flex-1 rounded-xl bg-[#10203E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#004e60] hover:cursor-pointer active:scale-95 disabled:opacity-60 sm:flex-none sm:py-2.5 sm:text-xs">
                     {{ $boutonModal }}
                 </button>
             </div>
@@ -211,5 +241,5 @@
         </div>
     </div>
 
-    <livewire:admin.option-rapide-modal :table="$table" />
+    <livewire:admin.option-rapide-modal type="categorie_conso" />
 </div>

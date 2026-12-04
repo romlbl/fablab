@@ -14,7 +14,6 @@ class ProjetModal extends Component
 {
     public string $titreModal = 'Nouveau projet';
     public string $boutonModal = 'Créer le projet';
-    public $table = "categories_projets";
     public ?int $projetId = null;
     public ?string $cheminImage = null;
     public ?string $cheminImageBase = null;
@@ -31,11 +30,11 @@ class ProjetModal extends Component
         'categorie_id' => null,
     ];
 
-    public function mount(){
+    public function mount() {
         $this->chargerSuggestions();
     }
 
-    private function chargerSuggestions() {
+    private function chargerSuggestions()  {
         $this->suggestions = [
             'clients'    => Clients::orderBy('nom')->pluck('nom', 'id')->toArray(),
             'categories' => Categories::orderBy('nom')->pluck('nom', 'id')->toArray(),
@@ -43,7 +42,7 @@ class ProjetModal extends Component
     }
 
     #[On('ouvrir-ajout-projet')]
-    public function ouvrirCreation(){
+    public function ouvrirCreation() {
         $this->projetId = null;
         $this->titreModal = 'Nouveau projet';
         $this->boutonModal = 'Créer le projet';
@@ -63,7 +62,7 @@ class ProjetModal extends Component
     }
 
     #[On('modifier-projet')]
-    public function modifierProjet($idProjet) {
+    public function modifierProjet($idProjet){
         $projet = Projets::find($idProjet);
 
         if (! $projet) {
@@ -93,24 +92,27 @@ class ProjetModal extends Component
         $this->dispatch('projet-charge');
     }
 
-    #[On('categorie-ajoutee')]
-    public function onCategorieAjoutee($id, $nom, $table = 'categories_projets'){
+    #[On('option-rapide-ajoutee')]
+    public function onOptionRapideAjoutee($champ, $id, $nom){
         $this->chargerSuggestions();
-        $this->projet['categorie_id'] = $id;
 
-        $this->dispatch('categorie-selectionnee', id: $id, nom: $nom);
+        $cleId = $champ . '_id';
+        if (array_key_exists($cleId, $this->projet)) {
+            $this->projet[$cleId] = is_numeric($id) ? (int) $id : $id;
+            $this->dispatch('option-rapide-selectionnee', champ: $champ, id: $id, nom: $nom);
+        }
     }
 
-    public function enregistrerProjet() { 
+    public function enregistrerProjet() {
         $this->validate([
             'projet.titre'        => ['required', 'string', 'max:255'],
             'projet.description'  => ['nullable', 'string'],
             'projet.client_id'    => ['nullable', 'exists:clients,id'],
-            'projet.categorie_id' => ['nullable', Rule::exists('categories', 'id')],
+            'projet.categorie_id' => ['nullable', Rule::exists('categories_projets', 'id')],
         ]);
+
         $nomProjet = trim((string) ($this->projet['titre'] ?? ''));
 
-        // deplace image
         $this->cheminImage = ChampCropperImage::finaliserImage(
             currentPath: $this->cheminImage,
             originalPath: $this->cheminImageBase,
@@ -121,9 +123,9 @@ class ProjetModal extends Component
         $this->cheminImageBase = $this->cheminImage;
 
         $donnees = [
-            'nom'          => $this->projet['titre'],
-            'description'  => $this->projet['description'],
-            'id_client'    => $this->projet['client_id'],
+            'nom'                 => $this->projet['titre'],
+            'description'         => $this->projet['description'],
+            'id_client'           => $this->projet['client_id'],
             'id_categorie_projet' => $this->projet['categorie_id'],
             'chemin_image'        => $this->cheminImage,
         ];

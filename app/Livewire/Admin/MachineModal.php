@@ -2,18 +2,17 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
 use App\Models\Categories;
 use App\Models\Machines;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Livewire\Component;
 
 class MachineModal extends Component
 {
     public string $titreModal = 'Nouvelle machine';
     public string $boutonModal = 'Ajouter la machine';
-    public $table = "categories";
     public ?int $machineId = null;
     public ?string $cheminImage = null;
     public ?string $cheminImageBase = null;
@@ -23,7 +22,7 @@ class MachineModal extends Component
     ];
 
     public array $machine = [
-        'nom'        => '',
+        'nom'          => '',
         'description'  => '',
         'categorie_id' => null,
     ];
@@ -32,7 +31,7 @@ class MachineModal extends Component
         $this->chargerSuggestions();
     }
 
-    private function chargerSuggestions() {
+    private function chargerSuggestions(){
         $this->suggestions = [
             'categories' => Categories::orderBy('nom')->pluck('nom', 'id')->toArray(),
         ];
@@ -46,10 +45,10 @@ class MachineModal extends Component
         $this->cheminImage = null;
         $this->cheminImageBase = null;
         $this->machine = [
-        'nom'        => '',
-        'description'  => '',
-        'categorie_id' => null,
-    ];
+            'nom'          => '',
+            'description'  => '',
+            'categorie_id' => null,
+        ];
 
         $this->chargerSuggestions();
         $this->resetErrorBag();
@@ -58,7 +57,7 @@ class MachineModal extends Component
     }
 
     #[On('modifier-machine')]
-    public function modifierMachine( $idMachine) {
+    public function modifierMachine($idMachine) {
         $machine = Machines::find($idMachine);
 
         if (! $machine) {
@@ -71,13 +70,13 @@ class MachineModal extends Component
         $this->cheminImage = $machine->chemin_image ?? null;
         $this->cheminImageBase = $this->cheminImage;
         $this->machine = [
-            'nom'        => $machine->nom ?? $machine->nom ?? '',
+            'nom'          => $machine->nom ?? '',
             'description'  => $machine->description ?? '',
             'categorie_id' => $machine->id_categorie ?? $machine->categorie_id ?? null,
         ];
 
         $this->chargerSuggestions();
-        $this->resetErrorBag(); 
+        $this->resetErrorBag();
 
         $this->dispatch(
             'cropper-set-image',
@@ -87,23 +86,26 @@ class MachineModal extends Component
         $this->dispatch('machine-charge');
     }
 
-    #[On('categorie-ajoutee')]
-    public function onCategorieAjoutee($id, $nom, $table = "categories"){
+    #[On('option-rapide-ajoutee')]
+    public function onOptionRapideAjoutee($champ, i$id, $nom) {
         $this->chargerSuggestions();
-        $this->machine['categorie_id'] = $id;
 
-        $this->dispatch('categorie-selectionnee', id: $id, nom: $nom);
+        $cleId = $champ . '_id';
+        if (array_key_exists($cleId, $this->machine)) {
+            $this->machine[$cleId] = is_numeric($id) ? (int) $id : $id;
+            $this->dispatch('option-rapide-selectionnee', champ: $champ, id: $id, nom: $nom);
+        }
     }
 
-    public function enregistrerMachine() { 
+    public function enregistrerMachine() {
         $this->validate([
             'machine.nom'          => ['required', 'string', 'max:255'],
             'machine.description'  => ['nullable', 'string'],
             'machine.categorie_id' => ['nullable', Rule::exists('categories', 'id')],
         ]);
+
         $nomMachine = trim((string) ($this->machine['nom'] ?? ''));
 
-        // deplace image
         $this->cheminImage = ChampCropperImage::finaliserImage(
             currentPath: $this->cheminImage,
             originalPath: $this->cheminImageBase,
@@ -117,7 +119,7 @@ class MachineModal extends Component
             'nom'          => $this->machine['nom'],
             'description'  => $this->machine['description'],
             'id_categorie' => $this->machine['categorie_id'],
-            'chemin_image'        => $this->cheminImage,
+            'chemin_image' => $this->cheminImage,
         ];
 
         if ($this->machineId) {
@@ -137,16 +139,14 @@ class MachineModal extends Component
         $this->cheminImage = null;
         $this->cheminImageBase = null;
         $this->machine = [
-            'nom'        => '',
+            'nom'          => '',
             'description'  => '',
             'categorie_id' => null,
         ];
         $this->resetErrorBag();
     }
 
-    public function render()
-    {
+    public function render(){
         return view('livewire.admin.machine-modal');
     }
 }
- 
