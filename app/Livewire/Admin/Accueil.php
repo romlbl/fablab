@@ -142,4 +142,4 @@ class Accueil extends Component
         ]);
     }
 }
- 
+//SERVER_HOST=0.0.0.0 SERVER_PORT=8000 composer run dev

@@ -23,7 +23,7 @@
                 <x-cartes.cellule label="Catégorie"  :valeur="$categorie" :mode="$mode" :class="! $estTel ? 'xl:order-9' : ''"  />
             @endif
             @if ($voir('consommables'))
-                <div class="col-span-2 {{ ! $estTel ? 'xl:col-span-1 xl:order-3' : '' }} min-w-0 space-y-1 font-body text-xs">
+                <div class="col-span-2 {{ ! $estTel ? 'xl:col-span-1 xl:order-3' : '' }} max-h-[3.75rem] overflow-y-auto pr-1 space-y-1 font-body text-xs">
                     <span class="block {{ ! $estTel ? 'xl:hidden' : '' }} mb-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Consommable & Quantité</span>
 
                     @forelse ($job->jobConsommables as $jobConsommable)

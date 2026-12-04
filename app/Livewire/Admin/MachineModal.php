@@ -71,13 +71,13 @@ class MachineModal extends Component
         $this->cheminImage = $machine->chemin_image ?? null;
         $this->cheminImageBase = $this->cheminImage;
         $this->machine = [
-            'nom'        => $machine->titre ?? $machine->nom ?? '',
+            'nom'        => $machine->nom ?? $machine->nom ?? '',
             'description'  => $machine->description ?? '',
             'categorie_id' => $machine->id_categorie ?? $machine->categorie_id ?? null,
         ];
 
         $this->chargerSuggestions();
-        $this->resetErrorBag();
+        $this->resetErrorBag(); 
 
         $this->dispatch(
             'cropper-set-image',
@@ -88,7 +88,7 @@ class MachineModal extends Component
     }
 
     #[On('categorie-ajoutee')]
-    public function onCategorieAjoutee($id, $nom){
+    public function onCategorieAjoutee($id, $nom, $table = "categories"){
         $this->chargerSuggestions();
         $this->machine['categorie_id'] = $id;
 

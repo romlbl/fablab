@@ -56,7 +56,7 @@ class Machines extends Component
         $this->resultats();
     }
 
-    #[On('machine-enregistre')]
+     
     public function rafraichirListeMachines() {
         $this->resultats();
     }

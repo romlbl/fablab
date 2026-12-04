@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,9 +13,30 @@ use App\Models\Unites;
 use App\Models\Job_consommables;
 use App\Models\Jobs;
 
+
+
 class Consommables extends Model
 {
-    //relations tables
+
+    public const STATUTS = [ 
+        'archive' => 'Archivé', 
+        'visible'    => 'Visible',
+    ];
+
+    protected $fillable = [
+        'nom',
+        'description',
+        'id_categorie',
+        'date_creation',
+        'date_archive',
+        'id_unite',
+        'fournisseur',
+        'prix_unite',
+        'format_brute_vente', // brut*
+        'chemin_image'
+    ];
+
+    //relations tables 
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(Categories::class, 'id_categorie');
@@ -38,4 +61,40 @@ class Consommables extends Model
             'id_job'
         )->withPivot(['id', 'quantite', 'cout_tot']);
     }
+
+    //scopes
+    public function scopeAvecDetails($query){
+        return $query->with(['categorie']);
+    }
+
+    public function scopeFiltrer($query, $filtres){
+        $categories = $filtres['categories'] ?? [];
+        $visible = $filtres['visible'] ?? [];
+        $dateDebut = $filtres['dateDebut'] ?? null;
+        $dateFin = $filtres['dateFin'] ?? null;
+
+        $inclutVisible = in_array('visible', $visible, true);
+        $inclutArchive = in_array('archive', $visible, true);
+
+        return $query
+            ->when($categories !== [], fn (Builder $q) => $q->whereIn('id_categorie', $categories))
+            ->when($inclutVisible && !$inclutArchive, fn (Builder $q) => $q->whereNull('date_archive'))
+            ->when($inclutArchive && !$inclutVisible, fn (Builder $q) => $q->whereNotNull('date_archive'))
+            ->when($dateDebut, fn (Builder $q) => $q->whereDate('date_creation', '>=', $dateDebut))
+            ->when($dateFin, fn (Builder $q) => $q->whereDate('date_creation', '<=', $dateFin));
+    }
+
+    public function scopeRechercher( $query,$recherche) {
+        $terme = trim((string) $recherche);
+
+        if ($terme === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($terme) {
+            $q->where('nom', 'like', "%{$terme}%")
+                ->orWhere('description', 'like', "%{$terme}%");
+        });
+    }
+
 }

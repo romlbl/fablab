@@ -60,13 +60,9 @@ class ConnexionPage extends Component
             return;
         }
 
-        //récupère client actifs
-        $clientsActifs = Clients::query()->whereNull('date_archive')->get();
-
-        //trouve le client correspondant au code de connexion
-        $client = $clientsActifs->first(function (Clients $item) {
-            return Hash::check($this->codeConnexion, $item->code_acces_hash);
-        });
+        $client = Clients::whereNull('date_archive')
+            ->where('code_acces_hash', Clients::hashCode($this->codeConnexion))
+            ->first();
 
         if (! $client) {
             $this->addError('codeConnexion', 'Code de connexion invalide ou compte archivé.');

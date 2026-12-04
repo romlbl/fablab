@@ -5,396 +5,294 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use App\Models\Clients;
+use Illuminate\Support\Facades\Crypt;
 
 class DatabaseSeeder extends Seeder
 {
+    // tables id : nom => id
+    private array $cat = [];
+    private array $machineCat = [];
+    private array $unite = [];
+    private array $typeClient = [];
+    private array $catProjet = [];
+    private array $collab = [];
+    private array $conso = [];
+    private array $projet = [];
+    private array $codes = [];
+
+    private function ajouter(string $table, array $data): int
+    {
+        return DB::table($table)->insertGetId($data + [
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     public function run(): void
     {
-        $now = now();
-        // 1. Unités (g, m, m², ml)
-        $uniteG = DB::table('unites')->insertGetId([
-            'unite' => 'g',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $uniteM = DB::table('unites')->insertGetId([
-            'unite' => 'm',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $uniteM2 = DB::table('unites')->insertGetId([
-            'unite' => 'm²',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $uniteMl = DB::table('unites')->insertGetId([
-            'unite' => 'ml',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        $this->bases();
+        $this->collaborateurs();
+        $this->machines();
+        $this->consommables();
+        $this->projetsOuverts();
+        $this->projetsHorsPo();
+        $this->jobs();
 
-        // 2. catégories (type machine ou humain)
-        $ajouterCategorie = fn (string $nom, string $type) => DB::table('categories')->insertGetId([
-            'nom' => $nom, 'type' => $type, 'created_at' => $now, 'updated_at' => $now,
-        ]);
+        // codes à noter (stockés hashés)
+        $this->command->table(['Nom', 'Code / mot de passe'], $this->codes);
+    }
 
-        $catFdm = $ajouterCategorie('Impression 3D FDM', 'machine');
-        $catSla = $ajouterCategorie('Impression 3D SLA', 'machine');
-        $catLaser = $ajouterCategorie('Découpe laser', 'machine');
-        $catScanner = $ajouterCategorie('Scanner', 'machine');
-        $ajouterCategorie('CAO', 'humain');
-        $ajouterCategorie('MO', 'humain');
+    private function bases(): void
+    {
+        foreach (['g', 'm²', 'm'] as $u) {
+            $this->unite[$u] = $this->ajouter('unites', ['unite' => $u]);
+        }
+        foreach (['PO', 'interne', 'externe'] as $t) {
+            $this->typeClient[$t] = $this->ajouter('types_clients', ['nom' => $t]);
+        }
+        foreach (['projet ouvert', 'interne', 'externe'] as $c) {
+            $this->catProjet[$c] = $this->ajouter('categories_projets', ['nom' => $c]);
+        }
+        foreach (['Impression 3D FDM', 'Découpe laser', 'Thermoformage', 'CNC routeur', 'Imprimante vinyle', 'Scanner', 'Impression 3D résine'] as $c) {
+            $this->cat[$c] = $this->ajouter('categories', ['nom' => $c, 'type' => 'machine']);
+        }
+        foreach (['CAO', 'MO'] as $c) {
+            $this->cat[$c] = $this->ajouter('categories', ['nom' => $c, 'type' => 'humain']);
+        }
+    }
 
-        // 3. Catégories de projets (projet ouvert, externe, interne)
-        $catProjOuvert = DB::table('categories_projets')->insertGetId([
-            'nom' => 'projet ouvert',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $catProjExterne = DB::table('categories_projets')->insertGetId([
-            'nom' => 'externe',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $catProjInterne = DB::table('categories_projets')->insertGetId([
-            'nom' => 'interne',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+    private function collaborateurs(): void
+    {
+        $liste = ['Romain' => 'contrat etudiant', 'Hadrien' => null, 'Jorge' => null, 'Sylvain' => null, 'Fabrice' => null];
 
-        // 4. Fournisseurs
-        $fournisseurFilament = DB::table('fournisseurs')->insertGetId([
-            'nom' => 'PolyMaker Supply',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $fournisseurBois = DB::table('fournisseurs')->insertGetId([
-            'nom' => 'Bois & Laser FR',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $fournisseurResine = DB::table('fournisseurs')->insertGetId([
-            'nom' => 'RésineLab',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        foreach ($liste as $nom => $type) {
+            $mdp = $nom;
+            $this->collab[$nom] = $this->ajouter('collaborateurs', [
+                'nom' => $nom,
+                'type' => $type,
+                'mdp_hash' => Hash::make($mdp),
+                'date_creation' => now(),
+            ]);
+            $this->codes[] = ['collab ' . $nom, $mdp];
+        }
+    }
 
-        // 5. Types de clients (interne, externe)
-        $typeClientInterne = DB::table('types_clients')->insertGetId([
-            'nom' => 'interne',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $typeClientExterne = DB::table('types_clients')->insertGetId([
-            'nom' => 'externe',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6. Collaborateurs (contrat etudiant, intervenant, responsable)
-        $collabEtudiant = DB::table('collaborateurs')->insertGetId([
-            'nom' => 'Romain',
-            'type' => 'contrat etudiant',
-            'mdp_hash' => Hash::make('Etudiant123!'),
-            'date_creation' => $now->copy()->subDays(40),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $collabIntervenant = DB::table('collaborateurs')->insertGetId([
-            'nom' => 'Lucas Bernard',
-            'type' => 'intervenant',
-            'mdp_hash' => Hash::make('Intervenant123!'),
-            'date_creation' => $now->copy()->subDays(60),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $collabResponsable = DB::table('collaborateurs')->insertGetId([
-            'nom' => 'Claire Moreau',
-            'type' => 'responsable',
-            'mdp_hash' => Hash::make('Responsable123!'),
-            'date_creation' => $now->copy()->subDays(90),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $collabArchive = DB::table('collaborateurs')->insertGetId([
-            'nom' => 'Inès Moreau',
-            'type' => 'contrat etudiant',
-            'mdp_hash' => Hash::make('Archive123!'),
-            'date_creation' => $now->copy()->subDays(120),
-            'date_archive' => $now->copy()->subDays(15),
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 7. Clients (interne / externe)
-        $clientNord = DB::table('clients')->insertGetId([
-            'nom' => 'Atelier du Nord SAS',
-            'id_type_client' => $typeClientExterne,
-            'code_acces_hash' => Hash::make('CLIENT-EXT-01'),
-            'date_creation' => $now->copy()->subDays(25),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $clientDepartement = DB::table('clients')->insertGetId([
-            'nom' => 'Département Génie Mécanique',
-            'id_type_client' => $typeClientInterne,
-            'code_acces_hash' => Hash::make('CLIENT-INT-02'),
-            'date_creation' => $now->copy()->subDays(14),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $clientAssociation = DB::table('clients')->insertGetId([
-            'nom' => 'Club Robotique Étudiant',
-            'id_type_client' => $typeClientInterne,
-            'code_acces_hash' => Hash::make('CLIENT-INT-03'),
-            'date_creation' => $now->copy()->subDays(8),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 8. Machines (associées strictement à leur catégorie correspondante)
-        $machineBambu = DB::table('machines')->insertGetId([
-            'nom' => 'BambuLab X1 Carbon',
-            'description' => 'Imprimante 3D FDM multi-matériaux haute vitesse avec chambre fermée.',
-            'id_categorie' => $catFdm, // -> Impression 3D FDM
-            'chemin_image' => '',
-            'date_creation' => $now->copy()->subDays(50),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $machineMakerbot = DB::table('machines')->insertGetId([
-            'nom' => 'MakerBot Replicator+',
-            'description' => null, // Sans description
-            'id_categorie' => $catFdm, // -> Impression 3D FDM
-            'chemin_image' => 'machines/makerbot.png',
-            'date_creation' => $now->copy()->subDays(45),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $machineFormlabs = DB::table('machines')->insertGetId([
-            'nom' => 'Formlabs Form 3+',
-            'description' => 'Imprimante 3D SLA résine haute précision pour pièces détaillées.',
-            'id_categorie' => $catSla, // -> Impression 3D SLA
-            'chemin_image' => null, // Sans image
-            'date_creation' => $now->copy()->subDays(40),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $machineTrotec = DB::table('machines')->insertGetId([
-            'nom' => 'Trotec Speedy 300',
-            'description' => 'Graveuse et découpeuse laser CO2 pour bois, acrylique et cuir.',
-            'id_categorie' => $catLaser, // -> Découpe laser
-            'chemin_image' => 'machines/trotec.png',
-            'date_creation' => $now->copy()->subDays(70),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $machineScanner = DB::table('machines')->insertGetId([
-            'nom' => 'Scanner 3D Artec Eva',
-            'description' => null, // Sans description
-            'id_categorie' => $catScanner, // -> Scanner
-            'chemin_image' => null, // Sans image
-            'date_creation' => $now->copy()->subDays(30),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 9. Consommables (Filament noir, Plaque bois, Résine, Ruban LED — variations avec/sans image, description, prix)
-        $consoFilamentNoir = DB::table('consommables')->insertGetId([
-            'nom' => 'Filament noir PLA+',
-            'description' => 'Bobine de filament PLA+ noir mat, diamètre 1.75 mm.',
-            'chemin_image' => 'consommables/pla_noir.png',
-            'id_categorie' => $catFdm,
-            'id_unite' => $uniteG,
-            'fournisseur' => 'PolyMaker Supply',
-            'prix_unite' => 0.03,
-            'format_brute_vente' => 'Bobine 1000 g',
-            'date_creation' => $now->copy()->subDays(20),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $consoPlaqueBois = DB::table('consommables')->insertGetId([
-            'nom' => 'Plaque bois contreplaqué bouleau 3mm',
-            'description' => 'Panneau de bouleau calibré pour découpe et gravure laser.',
-            'chemin_image' => 'consommables/pmma.png', 
-            'id_categorie' => $catLaser,
-            'id_unite' => $uniteM2,
-            'fournisseur' => 'Bois & Laser FR',
-            'prix_unite' => 18.50,
-            'format_brute_vente' => 'Planche 600 x 300 mm',
-            'date_creation' => $now->copy()->subDays(18),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $consoResineGrise = DB::table('consommables')->insertGetId([
-            'nom' => 'Résine photopolymère grise standard',
-            'description' => null, // Sans description
-            'chemin_image' => 'consommables/resine-grise.png',
-            'id_categorie' => $catSla,
-            'id_unite' => $uniteMl,
-            'fournisseur' => 'RésineLab',
-            'prix_unite' => 0.06,
-            'format_brute_vente' => 'Flacon 500 ml',
-            'date_creation' => $now->copy()->subDays(12),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $consoRubanLed = DB::table('consommables')->insertGetId([
-            'nom' => 'Ruban LED 12V',
-            'description' => null, // Sans description
-            'chemin_image' => null, // Sans image
-            'id_categorie' => $catFdm,
-            'id_unite' => $uniteM,
-            'fournisseur' => null, // Sans fournisseur
-            'prix_unite' => null, // Sans prix unitaire
-            'format_brute_vente' => 'Rouleau 5 m',
-            'date_creation' => $now->copy()->subDays(6),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 10. Projets (catégories : projet ouvert, externe, interne — variations image/description/archivé)
-        $projetExterne = DB::table('projets')->insertGetId([
-            'nom' => 'Boîtier capteur industriel',
-            'description' => 'Prototype imprimé en PLA+ avec trappe vissée pour client externe.',
-            'chemin_image' => 'projets/ballon.png',
-            'id_client' => $clientNord,
-            'id_categorie_projet' => $catProjExterne,
-            'date_creation' => $now->copy()->subDays(10),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $projetInterne = DB::table('projets')->insertGetId([
-            'nom' => 'Maquette banc d’essai',
-            'description' => null, // Sans description
-            'chemin_image' => null, // Sans image
-            'id_client' => $clientDepartement,
-            'id_categorie_projet' => $catProjInterne,
-            'date_creation' => $now->copy()->subDays(5),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $projetOuvert = DB::table('projets')->insertGetId([
-            'nom' => 'Châssis robot open-source',
-            'description' => 'Base modulaire partagée au sein du FabLab.',
-            'chemin_image' => 'projets/chassis-robot.jpg',
-            'id_client' => $clientAssociation,
-            'id_categorie_projet' => $catProjOuvert,
-            'date_creation' => $now->copy()->subDays(12),
-            'date_archive' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $projetArchive = DB::table('projets')->insertGetId([
-            'nom' => 'Support rétro-ingénierie V1',
-            'description' => 'Première version archivée après validation du scan.',
-            'chemin_image' => null, // Sans image
-            'id_client' => $clientDepartement,
-            'id_categorie_projet' => $catProjInterne,
-            'date_creation' => $now->copy()->subDays(30),
-            'date_archive' => $now->copy()->subDays(3), // Projet archivé
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 11. Jobs (cohérence machine <-> consommable)
-        $jobImpressionFdm = DB::table('jobs')->insertGetId([
-            'statut' => 'terminé',
-            'id_operateur' => $collabEtudiant,
-            'id_client' => $clientNord,
-            'id_projet' => $projetExterne,
-            'description' => 'Impression du boîtier en filament noir sur BambuLab.',
-            'debut' => $now->copy()->subDays(2)->setTime(10, 0),
-            'fin' => $now->copy()->subDays(2)->setTime(13, 30),
-            'id_machine' => $machineBambu, // Machine FDM
-            'id_categorie' => $catFdm,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $jobDecoupeLaser = DB::table('jobs')->insertGetId([
-            'statut' => 'en cours',
-            'id_operateur' => $collabIntervenant,
-            'id_client' => $clientDepartement,
-            'id_projet' => $projetInterne,
-            'description' => null, // Sans description
-            'debut' => $now->copy()->subHours(1),
-            'fin' => $now->copy()->addHours(1),
-            'id_machine' => $machineTrotec, // Machine Découpe laser
-            'id_categorie' => $catLaser,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $jobImpressionSla = DB::table('jobs')->insertGetId([
-            'statut' => 'en attente',
-            'id_operateur' => $collabResponsable,
-            'id_client' => $clientAssociation,
-            'id_projet' => $projetOuvert,
-            'description' => 'Tirage résine haute précision pour engrenages.',
-            'debut' => $now->copy()->addDay()->setTime(9, 0),
-            'fin' => $now->copy()->addDay()->setTime(12, 0),
-            'id_machine' => $machineFormlabs, // Machine SLA
-            'id_categorie' => $catSla,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $jobScanner = DB::table('jobs')->insertGetId([
-            'statut' => 'en attente',
-            'id_operateur' => $collabResponsable,
-            'id_client' => null, // Sans client
-            'id_projet' => null, // Sans projet
-            'description' => null, // Sans description
-            'debut' => $now->copy()->addDays(2)->setTime(14, 0),
-            'fin' => $now->copy()->addDays(2)->setTime(15, 30),
-            'id_machine' => $machineScanner, // Machine Scanner
-            'id_categorie' => $catScanner,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 12. Jobs_consommables (cout_tot = quantite * cout)
-        DB::table('jobs_consommables')->insert([
-            [
-                'id_job' => $jobImpressionFdm,
-                'id_consommable' => $consoFilamentNoir,
-                'quantite' => 145.00, 
-                'cout_tot' => 4.35,
-                'created_at' => $now,
-                'updated_at' => $now,
+    private function machines(): void
+    {
+        $liste = [
+            'Impression 3D FDM' => [
+                'ZORTRAX_M300', 'ZORTRAX_M200', 'Mark_2', 'Bambulab X2d', 'Bambulab H2C', 'Bambulab H2D pro',
+                'Anycubic Kobra 2 max 1', 'Anycubic Kobra 2 max 2', 'Mark_1', 'MAKERBOT_Z18',
+                'MAKERBOT_Replicator', 'MAKERBOT_2X', 'MAKERBOT', 'TOBECA', 'Dagoma',
             ],
-            [
-                'id_job' => $jobDecoupeLaser,
-                'id_consommable' => $consoPlaqueBois,
-                'quantite' => 0.50, 
-                'cout_tot' => 9.25,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'id_job' => $jobImpressionSla,
-                'id_consommable' => $consoResineGrise,
-                'quantite' => 80.00, 
-                'cout_tot' => 4.80,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
+            'Découpe laser' => ['TROTEC', 'EPILOG', 'ARKETYPE'],
+            'Thermoformage' => ['Thermoformeuse'],
+            'CNC routeur' => ['STRATOCONCEPTION', 'CHARLY'],
+            'Imprimante vinyle' => ['BN20A', 'BN20'],
+            'Scanner' => ['GOSCAN', 'Shinning scan', 'FARO'],
+            'Impression 3D résine' => ['FORMLABS'],
+        ];
+
+        foreach ($liste as $categorie => $noms) {
+            foreach ($noms as $nom) {
+                $this->ajouter('machines', [
+                    'nom' => $nom,
+                    'id_categorie' => $this->cat[$categorie],
+                    'date_creation' => now(),
+                ]);
+                $this->machineCat[$nom] = $this->cat[$categorie];
+            }
+        }
+    }
+
+    private function consommables(): void
+    {
+        // categorie => [unite, [[nom, prix ttc]]]
+        $liste = [
+            'Impression 3D FDM' => ['g', [
+                ['PLA', 0.025], ['ABS', 0.025], ['HIPS', 0.025], ['TPU', 0.025], ['ASA', 0.030], ['PETG', 0.025],
+            ]],
+            'Découpe laser' => ['m²', [
+                ['Peuplier 3', 23], ['Peuplier 4', 26], ['Peuplier 5', 28], ['Peuplier 8', 35],
+                ['MDF 3', 17], ['MDF 4', 21], ['MDF 5', 24],
+                ['PMMA 3-Braxes', 18], ['PMMA 4-Braxes', 24], ['PMMA 5-Braxes', 30], ['PMMA 6-Braxes', 36],
+                ['PMMA 3', 98], ['PMMA 5', 150], ['PMMA 10', 270], ['PMMA 8', 240],
+                ['Trolase 0,8', 34], ['Trolase 1,2', 36], ['Trolase 3,6', 54],
+                ['Troglass 1,6', 37], ['Troglass 3', 52],
+                ['Feuille Résine Polyimide', 56], ['Érable trotec', 15], ['Bouleau trotec', 60],
+                ['Carton', 10], ['Cuir', 40], ['PU', 40],
+            ]],
+            'CNC routeur' => ['m²', [
+                ['Médium 16', 9.95], ['Médium 18', 11], ['Médium 20', 12], ['Médium 22', 13.86],
+                ['Okoumé 15', 13.87], ['Okoumé 18', 20.40], ['Bouleau 15', 58.80], ['Bouleau 18', 68.40],
+            ]],
+            'Imprimante vinyle' => ['m', [['Stickers', 10], ['Bâche', 5], ['Flocage', 10]]],
+            'Impression 3D résine' => ['g', [
+                ['Résine blanche', 0.20], ['Résine transparente', 0.20], ['Résine grise', 0.20], ['Résine noire', 0.20],
+            ]],
+        ];
+
+        foreach ($liste as $categorie => [$unite, $items]) {
+            foreach ($items as [$nom, $prix]) {
+                $id = $this->ajouter('consommables', [
+                    'nom' => $nom,
+                    'id_categorie' => $this->cat[$categorie],
+                    'id_unite' => $this->unite[$unite],
+                    'prix_unite' => $prix,
+                    'date_creation' => now(),
+                ]);
+                $this->conso[$nom] = ['id' => $id, 'prix' => $prix];
+            }
+        }
+    }
+
+    // création client + code de connexion hashé
+    private function creerClient(string $nom, string $type, int $numero = 0): int
+    {
+        $code = (string) ($type === 'PO' ? $numero : $nom);
+        $this->codes[] = ['client ' . $nom, $code];
+
+        return $this->ajouter('clients', [
+            'nom' => $nom,
+            'id_type_client' => $this->typeClient[$type],
+            'code_acces_hash' => Clients::hashCode($code),
+            'code_acces_chiffre' => Crypt::encryptString($code),
+            'date_creation' => now(),
+        ]);
+    }
+    private function creerProjet(string $cle, string $nom, int $idClient, string $categorie, ?string $description = null): void
+    {
+        $id = $this->ajouter('projets', [
+            'nom' => $nom,
+            'description' => $description,
+            'id_client' => $idClient,
+            'id_categorie_projet' => $this->catProjet[$categorie],
+            'date_creation' => now(),
+        ]);
+        $this->projet[$cle] = ['id' => $id, 'client' => $idClient];
+    }
+
+    private function projetsOuverts(): void
+    {
+        $po = [
+            1 => 'PQPM',
+            2 => 'Chercheurs au quotidien et explorateurs de demain',
+            3 => '#JeSuisIngenieurE',
+            4 => 'Speed Day Mine',
+            5 => 'Maison autonome',
+            6 => 'Animation Numérique',
+            7 => "Histoire et évolution de l'aéronautique",
+            8 => 'Potager Collectif Connecté POCOCO',
+            9 => "Handvers: Réalité virtuelle pour l'entrainement d'un gardien de Handball",
+            10 => 'Les objets techniques au cœur de la société',
+            11 => 'Du Potager à la Science : Cultivons la Curiosité !',
+            12 => 'Resin Less',
+            13 => "Développement durable, d'ambition personnelle et professionnelle",
+            15 => 'Tournoi féminin du sport et de la science',
+            16 => 'Les grandes découvertes et inventions',
+            17 => 'Femmes scientifiques : Sous leur regard',
+            18 => 'Ambassadrices IMT',
+            19 => "Réalisation d'un voilier radiocommandé",
+            20 => "La biodiversité à l'école",
+        ];
+
+        // un po = un client (type PO) + un projet du même nom
+        foreach ($po as $num => $nom) {
+            $idClient = $this->creerClient($nom, 'PO', $num);
+            $this->creerProjet($nom, $nom, $idClient, 'projet ouvert', 'Projet ouvert n°' . $num);
+        }
+    }
+
+    private function projetsHorsPo(): void
+    {
+        $internes = ['CERI MP', 'CERI SN', 'CERI EE', 'DMG', 'COM', 'DP', 'Autres', 'Incubés'];
+        foreach ($internes as $nom) {
+            $this->creerClient($nom, 'interne');
+        }
+
+        // client externe => projets
+        $externes = [
+            'Ingersoll' => [],
+            'CHU Lille' => ['POC séparateur cellules', 'Fractionneur', 'Poches'],
+            'Musée de la Chartreuse' => ['Capteur plan relief', 'Animation plan relief', 'Aménagement scénographique'],
+            'Bibliothèque Douai' => ['Animation numérique'],
+            'Mairie' => ['Jeux échecs', 'Trophées gayant'],
+        ];
+
+        foreach ($externes as $client => $projets) {
+            $idClient = $this->creerClient($client, 'externe');
+            foreach ($projets as $p) {
+                $this->creerProjet($client . '|' . $p, $p, $idClient, 'externe');
+            }
+        }
+    }
+
+    private function jobs(): void
+    {
+        $j = fn (int $jours, int $h) => now()->subDays($jours)->setTime($h, 0);
+
+        // job machine : catégorie = celle de la machine
+        $this->job(['statut' => 'terminé', 'operateur' => 'Hadrien', 'machine' => 'FORMLABS', 'projet' => 'Resin Less',
+            'description' => 'Tirage des pièces de test', 'debut' => $j(10, 9), 'minutes' => 240], ['Résine grise' => 85]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Jorge', 'categorie' => 'CAO', 'projet' => 'Resin Less',
+            'description' => 'Modélisation du support', 'debut' => $j(11, 14), 'minutes' => 210]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Sylvain', 'machine' => 'Anycubic Kobra 2 max 1', 'projet' => 'Resin Less',
+            'description' => 'Impression du bâti', 'debut' => $j(8, 10), 'minutes' => 330], ['PLA' => 210]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Sylvain', 'categorie' => 'MO', 'projet' => 'Handvers: Réalité virtuelle pour l\'entrainement d\'un gardien de Handball',
+            'description' => 'Assemblage du prototype', 'debut' => $j(6, 13), 'minutes' => 120]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Jorge', 'categorie' => 'CAO', 'projet' => 'Musée de la Chartreuse|Animation plan relief',
+            'description' => 'Modélisation des maquettes', 'debut' => $j(5, 9), 'minutes' => 300]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Romain', 'machine' => 'FARO', 'client' => 'Ingersoll',
+            'description' => 'Scan pièce', 'debut' => $j(4, 15), 'minutes' => 45]);
+
+        $this->job(['statut' => 'arrêté', 'operateur' => 'Hadrien', 'machine' => 'ZORTRAX_M300', 'projet' => 'CHU Lille|Poches',
+            'description' => 'Impression interrompue', 'debut' => $j(3, 11), 'minutes' => 90], ['ABS' => 60]);
+
+        // en cours : début il y a 1h, fin dans 1h
+        $this->job(['statut' => 'en cours', 'operateur' => 'Fabrice', 'machine' => 'TROTEC', 'projet' => 'Maison autonome',
+            'description' => 'Découpe des panneaux', 'debut' => now()->subHour(), 'minutes' => 120], ['MDF 3' => 0.5]);
+
+        // futurs
+        $this->job(['statut' => 'validé', 'operateur' => 'Hadrien', 'machine' => 'Bambulab X2d', 'projet' => 'CHU Lille|Fractionneur',
+            'description' => 'Impression des boîtiers', 'debut' => now()->addDay()->setTime(9, 0), 'minutes' => 360], ['PETG' => 320]);
+
+        $this->job(['statut' => 'en attente', 'operateur' => 'Fabrice', 'machine' => 'CHARLY', 'projet' => 'Mairie|Jeux échecs',
+            'description' => 'Fraisage des plateaux', 'debut' => now()->addDays(2)->setTime(14, 0), 'minutes' => 180], ['Okoumé 15' => 0.4]);
+    }
+
+    private function job(array $j, array $consos = []): void
+    {
+        $machine = $j['machine'] ?? null;
+        $projet = isset($j['projet']) ? $this->projet[$j['projet']] : null;
+        $debut = $j['debut'];
+
+        $idJob = $this->ajouter('jobs', [
+            'id_categorie' => $machine ? $this->machineCat[$machine] : $this->cat[$j['categorie']],
+            'statut' => $j['statut'],
+            'id_operateur' => $this->collab[$j['operateur']],
+            'id_client' => $projet ? $projet['client'] : DB::table('clients')->where('nom', $j['client'])->value('id'),
+            'id_projet' => $projet['id'] ?? null,
+            'id_machine' => $machine ? DB::table('machines')->where('nom', $machine)->value('id') : null,
+            'description' => $j['description'],
+            'debut' => $debut,
+            'duree' => $j['minutes'],
+            'fin' => $debut->copy()->addMinutes($j['minutes']),
         ]);
 
+        foreach ($consos as $nom => $quantite) {
+            $this->ajouter('jobs_consommables', [
+                'id_job' => $idJob,
+                'id_consommable' => $this->conso[$nom]['id'],
+                'quantite' => $quantite,
+                'cout_tot' => round($quantite * $this->conso[$nom]['prix'], 2),
+            ]);
+        }
     }
 }

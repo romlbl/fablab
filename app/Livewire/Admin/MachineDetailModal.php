@@ -69,7 +69,7 @@ class MachineDetailModal extends Component
         $this->calculerHeures();
     }
 
-    public function calculerHeures(){
+    public function calculerHeures(){ 
         if (! $this->machine) {
             $this->heuresCalcul = 0;
             return;

@@ -55,7 +55,7 @@ class OptionRapideModal extends Component
             );
         }
 
-        $this->dispatch('categorie-ajoutee', id: $categorie->id, nom: $categorie->nom);
+        $this->dispatch('categorie-ajoutee', id: $categorie->id, nom: $categorie->nom, table: $this->table);
         $this->fermer();
     }
 

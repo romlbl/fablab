@@ -13,7 +13,8 @@ return new class extends Migration
             $table->id(); 
             $table->string('nom'); 
             $table->foreignId('id_type_client')->constrained('types_clients')->restrictOnDelete();
-            $table->string('code_acces_hash')->unique(); 
+            $table->string('code_acces_hash')->unique();
+            $table->text('code_acces_chiffre');
             $table->timestamp('date_creation')->useCurrent(); 
             $table->timestamp('date_archive')->nullable(); 
             $table->timestamps();

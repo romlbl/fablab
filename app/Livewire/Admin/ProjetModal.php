@@ -94,7 +94,7 @@ class ProjetModal extends Component
     }
 
     #[On('categorie-ajoutee')]
-    public function onCategorieAjoutee($id, $nom){
+    public function onCategorieAjoutee($id, $nom, $table = 'categories_projets'){
         $this->chargerSuggestions();
         $this->projet['categorie_id'] = $id;
 
