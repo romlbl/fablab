@@ -10,11 +10,11 @@
         <div class="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1 sm:overflow-visible sm:pr-0">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @foreach ($items as $cle => $item)
-                    <x-champ-multi wire:key="export-{{ $cle }}" :modele="'export.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
+                    <x-champs.multi wire:key="export-{{ $cle }}" :modele="'export.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
                 @endforeach
             </div>
 
-            <x-champ-periode prefixe="export" wire:key="export-periode" />
+            <x-champs.periode prefixe="export" wire:key="export-periode" />
 
             <div class="space-y-2.5 pt-1">
                 <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Format du fichier</span>

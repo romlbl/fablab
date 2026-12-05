@@ -47,7 +47,7 @@
 
                                     <div class="relative z-40 w-full shrink-0">
                                         <label class="sr-only whitespace-nowrap" for="machine-hours-period">Période des heures de fonctionnement</label>
-                                        <x-champ-periode prefixe="periode" />
+                                        <x-champs.periode prefixe="periode" />
                                     </div>
                                 </div>
                             </div>

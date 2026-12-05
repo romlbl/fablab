@@ -25,7 +25,7 @@
     </section>
 
     <div x-show="modalFiltres" x-cloak @click.self="modalFiltres = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 ">
-        <x-filtre :items="$items" :slider="[
+        <x-filtres.modal :items="$items" :slider="[
         'libelle' => 'Valorisation',
         'min'     => 'filtres.coutMin',
         'max'     => 'filtres.coutMax',
@@ -43,4 +43,4 @@
             <livewire:admin.projet-modal />
         </div>
 
-</main> 
+</main>  

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Commun\ChampCropperImage;
 use App\Models\Categories;
 use App\Models\Machines;
 use Illuminate\Contracts\View\View;

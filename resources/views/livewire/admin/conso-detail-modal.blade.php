@@ -11,7 +11,10 @@
                 <div class="flex shrink-0 items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-5 sm:px-8">
                     <h3 class="text-2xl font-bold text-slate-900">
                         {{ $conso->nom }}
-                    </h3>
+                    </h3>    public function mount() {
+        // admin connecté et non archivé, sinon accès refusé
+        $this->collab = $collaborateur;
+    }
                     <button type="button" @click="$dispatch('fermer-details')" class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:cursor-pointer hover:text-slate-700 sm:mr-0 sm:h-9 sm:w-9">
                         <x-icones.close class="w-5 h-5" />
                     </button>
@@ -83,7 +86,7 @@
 
                                     <div class="relative z-40 w-full shrink-0">
                                         <label class="sr-only whitespace-nowrap">Période d'utilisation</label>
-                                        <x-champ-periode prefixe="periode" />
+                                        <x-champs.periode prefixe="periode" />
                                     </div>
                                 </div>
                             </div>

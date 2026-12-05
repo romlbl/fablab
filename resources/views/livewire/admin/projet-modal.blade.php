@@ -94,7 +94,7 @@
             </div>
 
             <form id="{{ $uid }}-form" wire:submit="enregistrerProjet" @keydown.enter.prevent class="custom-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 font-body sm:space-y-6 sm:p-8">
-                <livewire:admin.champ-cropper-image
+                <livewire:commun.champ-cropper-image
                     ratio="16/9"
                     folder="projets"
                     filename="couverture-projet"

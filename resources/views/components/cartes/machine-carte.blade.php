@@ -18,7 +18,7 @@
                 @endif
             </button>
         </div>
-    @endif 
+    @endif  
     @if ($aImage)
         <img class="aspect-[2/3] h-auto w-[75%] shrink-0 rounded-2xl object-cover object-center shadow-sm" loading="lazy" src="{{ \Illuminate\Support\Facades\Storage::url($machine->chemin_image) }}" alt="{{ $machine->nom ?? 'Image non disponible' }}">
     @endif

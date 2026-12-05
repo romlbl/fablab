@@ -4,7 +4,7 @@ use App\Models\Categories;
 use App\Models\Categories_projets;
 use App\Models\Fournisseurs;
 use App\Models\Unites;
-use App\Models\Format;
+use App\Models\Type_collab;
 
 return [
     'categorie_projet' => [
@@ -13,7 +13,7 @@ return [
         'champ' => 'categorie',
         'cle_suggestions' => 'categories',
         'colonne_nom' => 'nom',
-        'colonne_ordre' => 'nom',
+        'colonne_ordre' => 'nom', 
         'titre' => 'Nouvelle catégorie de projet',
         'label' => 'Nom de la catégorie',
         'requis_message' => 'Veuillez saisir un nom de catégorie.',
@@ -89,6 +89,21 @@ return [
         'label' => 'Nom du format',
         'requis_message' => 'Veuillez saisir un nom de format.',
         'min_message' => 'Le format doit contenir au moins 1 caractère.',
+        'min_longueur' => 1,
+        'afficher_type_machine' => false,
+    ],
+
+    'type_collab' => [
+        'model' => Type_collab::class,
+        'table' => 'type_collabs',
+        'champ' => 'type',
+        'cle_suggestions' => 'types',
+        'colonne_nom' => 'nom',
+        'colonne_ordre' => 'nom',
+        'titre' => 'Nouveau type',
+        'label' => 'Intitulé du type',
+        'requis_message' => 'Veuillez saisir un intitulé de type.',
+        'min_message' => 'Le type doit contenir au moins 1 caractère.',
         'min_longueur' => 1,
         'afficher_type_machine' => false,
     ],

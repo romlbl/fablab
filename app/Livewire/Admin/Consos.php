@@ -9,7 +9,6 @@ use App\Models\Collaborateurs;
 use App\Models\Categories;
 use App\Models\Consommables;
 use App\Models\Fournisseurs;
-use App\Models\Unites;
 use Illuminate\Support\Facades\Storage;
 
 class Consos extends Component
@@ -22,7 +21,6 @@ class Consos extends Component
         'categories'   => [],
         'fournisseurs'   => [],
         'visible'      => ['visible'],
-        'unites'      => [],
         'dateDebut'    => null,
         'dateFin'      => null,
     ];
@@ -71,7 +69,6 @@ class Consos extends Component
             'categories'   => ['Catégories', Categories::pluck('nom', 'id')->toArray(), 'recherche'],
             'visible'      => ['Visibilité', Consommables::STATUTS, 'selection'],
             'fournisseurs'  => ['Fournisseurs', Fournisseurs::pluck('nom', 'id')->toArray(), 'recherche'],
-            'unites'  =>      ['Unités', Unites::pluck('unite', 'id')->toArray(), 'recherche']
         ];
     }
 

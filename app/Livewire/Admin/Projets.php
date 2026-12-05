@@ -51,11 +51,12 @@ class Projets extends Component
         } else {
             $projet->date_archive = null;
         }
-
+ 
         $projet->save();
         $this->resultats();
 
     }
+    
     #[On('projet-enregistre')]
     public function rafraichirListeProjets() {
         $this->resultats();

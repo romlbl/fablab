@@ -49,7 +49,6 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-body.menu-open,
 body:has(dialog[open]) {
   overflow: hidden;
 }
@@ -59,6 +58,11 @@ body:has(dialog[open]) {
   width: 6px;
 }
 
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
 .scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -66,11 +70,6 @@ body:has(dialog[open]) {
 
 .scrollbar-none::-webkit-scrollbar {
   display: none;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 9999px;
 }
 
 .donut-segment {
@@ -93,44 +92,8 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-@media (max-width: 1023.98px) {
-  #sidebar {
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform 0.25s ease, visibility 0s linear 0.25s;
-  }
-  #sidebar.is-open {
-    transform: none;
-    visibility: visible;
-    transition: transform 0.25s ease;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #sidebar { transition: none !important; }
-}
-
-.machine-card:has(.machine-open:focus-visible) {
-  outline: 2px solid #00677f;
-  outline-offset: 2px;
-}
-
-.cell-label {
-  display: block;
-  margin-bottom: 0.125rem;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-@media (min-width: 640px) {
-  .cell-label { display: none; }
-}
-
 @media (pointer: coarse) {
-  .tap { min-height: 44px; }
   .tap-square { min-height: 44px; min-width: 44px; }
-  input, select, textarea { font-size: 16px !important; }
 }
 
 [x-cloak] {

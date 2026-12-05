@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Admin;
+namespace App\Livewire\Commun;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
@@ -159,6 +159,6 @@ class ChampCropperImage extends Component
     }
 
     public function render(){
-        return view('livewire.admin.champ-cropper-image');
+        return view('livewire.commun.champ-cropper-image');
     }
 }

@@ -95,7 +95,7 @@
             <form id="{{ $uid }}-form" wire:submit="enregistrerMachine" @keydown.enter.prevent class="custom-scroll flex-1 overflow-y-auto overscroll-contain p-5 font-body sm:p-8">
                 <div class="flex flex-col items-center gap-6 md:flex-row md:items-start">
                     <div class="w-40 shrink-0">
-                        <livewire:admin.champ-cropper-image
+                        <livewire:commun.champ-cropper-image
                             ratio="2/3"
                             folder="machines"
                             filename="couverture-machine"

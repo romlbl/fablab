@@ -64,7 +64,7 @@ x-data="{ modalFiltres: false, modalExport : false, modalAjout : false,  }"
     </button>
 
     <div x-show="modalFiltres" x-cloak @click.self="modalFiltres = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 ">
-        <x-filtre :items="$items" />
+        <x-filtres.modal :items="$items" />
     </div>
 
     <div x-show="modalExport" x-cloak x-transition.opacity @click.self="modalExport = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">           

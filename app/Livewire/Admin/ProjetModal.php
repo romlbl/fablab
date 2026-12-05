@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Commun\ChampCropperImage;
 use App\Models\Categories_projets as Categories;
 use App\Models\Clients;
 use App\Models\Projets;

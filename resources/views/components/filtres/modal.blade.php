@@ -11,22 +11,22 @@
         @foreach ($items as $cle => $item)
             @if ($item[2] === 'recherche')
                 <div class="min-w-0">
-                    <x-champ-multi wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
+                    <x-champs.multi wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
                 </div>       
             @elseif($item[2] === 'selection')
                 <div class="min-w-0">
-                    <x-champ-select wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
+                    <x-champs.select wire:key="filtre-{{ $cle }}" :modele="'filtres.' . $cle" :libelle="$item[0]" :choix="$item[1] ?? []" />
                 </div>           
             @endif
 
         @endforeach
  
         @if ($slider)
-            <x-champ-slider wire:key="filtre-slider" :libelle="$slider['libelle']" :modele-min="$slider['min']" :modele-max="$slider['max']" :plafond="$slider['plafond']" />
+            <x-champs.slider wire:key="filtre-slider" :libelle="$slider['libelle']" :modele-min="$slider['min']" :modele-max="$slider['max']" :plafond="$slider['plafond']" />
         @endif
 
         <div class="min-w-0 sm:col-span-2">
-            <x-champ-periode prefixe="filtres" wire:key="filtre-periode" />
+            <x-champs.periode prefixe="filtres" wire:key="filtre-periode" />
         </div>
  
     </div>

@@ -7,7 +7,7 @@
 
     <div class="w-full flex gap-2 items-center justify-start md:max-w-70">
         <span class="whitespace-nowrap">Trier : </span>
-        <x-champ-multi modele="triCategories" placeholder="Toutes les catégories" :choix="$choixCate" />
+        <x-champs.multi modele="triCategories" placeholder="Toutes les catégories" :choix="$choixCate" />
     </div>
 
 </section>
