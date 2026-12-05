@@ -65,7 +65,7 @@ class Collaborateurs extends Model
     protected function casts(): array
     {
         return [
-            'date_creation' => 'datetime',
+            'date_creation' => 'datetime', 
             'date_archive'  => 'datetime',
         ];
     }

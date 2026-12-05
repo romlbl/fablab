@@ -5,6 +5,7 @@ use App\Models\Categories_projets;
 use App\Models\Fournisseurs;
 use App\Models\Unites;
 use App\Models\Type_collab;
+use App\Models\Types_client;
 
 return [
     'categorie_projet' => [
@@ -96,6 +97,21 @@ return [
     'type_collab' => [
         'model' => Type_collab::class,
         'table' => 'type_collabs',
+        'champ' => 'type',
+        'cle_suggestions' => 'types',
+        'colonne_nom' => 'nom',
+        'colonne_ordre' => 'nom',
+        'titre' => 'Nouveau type',
+        'label' => 'Intitulé du type',
+        'requis_message' => 'Veuillez saisir un intitulé de type.',
+        'min_message' => 'Le type doit contenir au moins 1 caractère.',
+        'min_longueur' => 1,
+        'afficher_type_machine' => false,
+    ],
+
+    'type_clients' => [
+        'model' => Types_client::class,
+        'table' => 'types_clients',
         'champ' => 'type',
         'cle_suggestions' => 'types',
         'colonne_nom' => 'nom',

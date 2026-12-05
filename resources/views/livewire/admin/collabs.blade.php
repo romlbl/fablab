@@ -25,7 +25,7 @@
         </div>
 
     </section>
-
+ 
     <div x-show="modalFiltres" x-cloak @click.self="modalFiltres = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 ">
         <x-filtres.modal :items="$items" />
     </div>
