@@ -30,6 +30,7 @@ class JobModal extends Component
     public ?int $idJobModif = null;
     public string $titreModal = 'Ajouter un job';
     public string $boutonModal = 'Créer le job';
+    public bool $enModification = false;
     public array $suggestions = [];
     public array $valeursDefaut = [];
     public array $job = [
@@ -183,16 +184,16 @@ class JobModal extends Component
     public function modifierJob(int $idJob): void
     {
         abort_unless($this->role === 'admin', 403);
-
+        $this->enModification = true;
         $job = Jobs::with('jobConsommables.consommable.uniteObjet')->findOrFail($idJob);
         $minutes = $job->duree;
 
         $this->idJobModif = $job->id;
         $this->titreModal = 'Modifier un job';
-        $this->boutonModal = 'Valider';
+        $this->boutonModal = 'Lancer';
 
         $this->job = [
-            'description'   => $job->description ?? '',
+            'description'   => $job->description ?? '', 
             'machine_id'    => $job->id_machine,
             'projet_id'     => $job->id_projet,
             'client_id'     => $job->id_client,
@@ -225,7 +226,7 @@ class JobModal extends Component
         $this->initialiser();
     }
 
-    public function creer(){
+    public function creer($mode = "en cours"){
         $estAdmin = $this->role === 'admin';
         abort_if($this->idJobModif && ! $estAdmin, 403);
 
@@ -256,7 +257,9 @@ class JobModal extends Component
         // un client ne peut agir que sur lui-même
         $clientId = $estAdmin ? $this->job['client_id'] : $this->idUser;
         $operateurId = $estAdmin ? $this->job['operateur_id'] : null;
-        $debut = $estAdmin ? Carbon::parse($this->job['date_debut']) : now();
+
+        $debut = ! $estAdmin || ($mode === 'en cours' && $machine)? now(): Carbon::parse($this->job['date_debut']);
+
 
         $projetId = $this->job['projet_id'];
         if ($projetId && ! $estAdmin) {
@@ -281,7 +284,8 @@ class JobModal extends Component
         $statut = match (true) {
             ! $estAdmin => 'en attente',
             $fin->isPast() => 'terminé',
-            $debut->isPast() => 'en cours',
+            $debut->isPast() && $mode === "en cours" => 'en cours',
+            $mode === "valide" => 'validé',
         }; 
 
         $donnees = [

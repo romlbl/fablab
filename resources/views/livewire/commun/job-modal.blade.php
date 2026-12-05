@@ -456,6 +456,15 @@
                     @click="$dispatch('fermer-ajout')"
                     class="flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 sm:flex-none sm:py-2.5 sm:text-xs"
                 >Annuler</button>
+                @if ($role ==='admin' && $enModification)
+                    <button
+                        type="submit"
+                        form="{{ $uid }}-form"
+                        wire:loading.attr="disabled"
+                        wire:click="creer('valide')"
+                        class="flex-1 rounded-xl bg-[#10203E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#004e60] active:scale-95 disabled:opacity-60 sm:flex-none sm:py-2.5 sm:text-xs"
+                    > Valider </button>
+                @endif
                 <button
                     type="submit"
                     form="{{ $uid }}-form"

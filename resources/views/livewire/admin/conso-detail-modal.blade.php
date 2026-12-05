@@ -6,24 +6,21 @@
             $uniteLibelle = $conso->uniteObjet?->unite ?? '';
         @endphp
         <div wire:key="conso-detail-modal-{{ $conso->id }}" class="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-            <div class="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-3xl border border-slate-200/90 bg-white text-slate-800 shadow-2xl">
-                {{-- En-tête fixe --}}
-                <div class="flex shrink-0 items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-5 sm:px-8">
+            <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90 bg-white text-slate-800 shadow-2xl lg:flex lg:flex-col lg:overflow-hidden">
+                {{-- En-tête : figé uniquement sur desktop (lg+) --}}
+                <div class="flex items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-5 sm:px-8 lg:shrink-0">
                     <h3 class="text-2xl font-bold text-slate-900">
                         {{ $conso->nom }}
-                    </h3>    public function mount() {
-        // admin connecté et non archivé, sinon accès refusé
-        $this->collab = $collaborateur;
-    }
+                    </h3>
                     <button type="button" @click="$dispatch('fermer-details')" class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:cursor-pointer hover:text-slate-700 sm:mr-0 sm:h-9 sm:w-9">
                         <x-icones.close class="w-5 h-5" />
                     </button>
                 </div>
 
-                {{-- Corps de la modale : partie supérieure fixe + zone d'onglet scrollable --}}
-                <div class="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-b-3xl px-6 pt-6 sm:px-8 sm:pt-8">
-                    {{-- Partie supérieure fixe (infos + onglets) --}}
-                    <div class="shrink-0">
+                {{-- Corps de la modale --}}
+                <div class="w-full rounded-b-3xl px-6 pt-6 sm:px-8 sm:pt-8 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
+                    {{-- Partie supérieure : figée uniquement sur desktop (lg+) --}}
+                    <div class="lg:shrink-0">
                         <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
                             @if ($aImage)
                                 <img class="aspect-[2/3] w-40 shrink-0 rounded-2xl object-cover shadow-sm sm:h-64 sm:w-40" loading="lazy" src="{{ \Illuminate\Support\Facades\Storage::url($conso->chemin_image) }}" alt="{{ $conso->nom ?? 'Image non disponible' }}">
@@ -99,7 +96,7 @@
                         </div>
                     </div>
 
-                    <div class="min-h-0 w-full flex-1 overflow-y-auto py-5 pb-6 text-sm text-slate-600 sm:pb-8">
+                    <div class="w-full py-5 pb-6 text-sm text-slate-600 sm:pb-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                         <livewire:commun.liste-jobs :filtres="$filtres" page="machines" :key="'liste-jobs-' . md5(json_encode($filtres))" mode="tel" />
                     </div>
                 </div>
