@@ -46,12 +46,7 @@ class Collaborateurs extends Model
 
     public function projets(): BelongsToMany
     {
-        return $this->belongsToMany(
-            Projets::class,
-            'jobs',
-            'id_operateur',
-            'id_projet'
-        )
+        return $this->belongsToMany( Projets::class, 'jobs','id_operateur', 'id_projet')
             ->wherePivotNotNull('id_projet')
             ->withCount([
                 'jobs as nb_jobs_operateur' => function ($query) {
@@ -62,8 +57,7 @@ class Collaborateurs extends Model
             ->orderByDesc('nb_jobs_operateur');
     }
 
-    protected function casts(): array
-    {
+    protected function casts(){
         return [
             'date_creation' => 'datetime', 
             'date_archive'  => 'datetime',
@@ -71,8 +65,7 @@ class Collaborateurs extends Model
     }
     //fonction utile
 
-    public function heuresProjet(int $projetId): float
-    {
+    public function heuresProjet($projetId)  {
         $jobs = $this->jobs()
             ->where('id_projet', $projetId)
             ->whereNull('id_machine')
@@ -80,7 +73,7 @@ class Collaborateurs extends Model
 
         $totalMinutes = $jobs->sum(function ($job) {
             if (! is_null($job->duree)) {
-                return (float) $job->duree;
+                return $job->duree;
             }
 
             if ($job->debut && $job->fin) {
@@ -93,8 +86,7 @@ class Collaborateurs extends Model
         return round($totalMinutes / 60, 2);
     }
 
-    public function estArchive(): bool
-    {
+    public function estArchive() {
         return ! is_null($this->date_archive);
     }
 
@@ -121,7 +113,7 @@ class Collaborateurs extends Model
     }
 
     public function scopeRechercher( $query,$recherche) {
-        $terme = trim((string) $recherche);
+        $terme = trim( $recherche);
 
         if ($terme === '') {
             return $query;

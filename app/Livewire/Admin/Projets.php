@@ -28,7 +28,7 @@ class Projets extends Component
 
     public function mount()
     {   
-        // client connecté et non archivé, sinon accès refusé
+        // admin connecté et non archivé, sinon accès refusé
         $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
         abort_unless($this->admin, 403);
         $this->projets = ProjetsModel::all();
@@ -68,7 +68,7 @@ class Projets extends Component
     {
         $max = ProjetsModel::with('jobs.jobConsommables')->get()->max(fn ($p) => $p->valorisation());
 
-        return (int) ceil($max ?? 0);
+        return ceil($max ?? 0);
     }
 
     #[Computed]
@@ -89,11 +89,7 @@ class Projets extends Component
             ->orderBy('nom')
             ->get();
 
-        $this->projets = ProjetsModel::filtrerValorisation(
-            $this->projets,
-            (float) ($this->filtres['coutMin'] ?? 0),
-            (float) ($this->filtres['coutMax'] ?? 0)
-        );
+        $this->projets = ProjetsModel::filtrerValorisation($this->projets,$this->filtres['coutMin'] ?? 0, $this->filtres['coutMax'] ?? 0);
 
         return $this->projets;
     }

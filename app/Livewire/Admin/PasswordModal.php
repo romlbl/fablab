@@ -16,14 +16,12 @@ class PasswordModal extends Component
     public bool $misAJour = false;
 
     #[On('ouvrir-mdp')]
-    public function reinitialiserFormulaire(): void
-    {
+    public function reinitialiserFormulaire() {
         $this->reset(['motDePasseActuel', 'nouveauMotDePasse', 'confirmationMotDePasse', 'misAJour']);
         $this->resetValidation();
     }
 
-    public function mettreAJourMotDePasse(): void
-    {
+    public function mettreAJourMotDePasse(){
         $this->misAJour = false;
 
         $this->validate([
@@ -47,7 +45,7 @@ class PasswordModal extends Component
             return;
         }
 
-        if (! Hash::check($this->motDePasseActuel, (string) $collaborateur->mdp_hash)) {
+        if (! Hash::check($this->motDePasseActuel, $collaborateur->mdp_hash)) {
             $this->addError('motDePasseActuel', 'Le mot de passe actuel est incorrect.');
             return;
         }

@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Format extends Model
 {
-    protected $fillable = ['nom'];
+    protected $fillable = [
+        'nom'
+        ];
 
     public function consommables(): HasMany
     {

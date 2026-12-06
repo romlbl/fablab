@@ -19,11 +19,11 @@
     </div>
     <div class="shrink-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-1 ">
         <span class="text-xs text-slate-500">
-            {{ \Carbon\Carbon::parse($collaborateur->date_creation)->format('d/m/Y') }}
+            {{ $collaborateur->date_creation->format('d/m/Y') }}
         </span>
         @if ($collaborateur->date_archive !== null)
             <span class="text-xs text-slate-500">
-                {{ \Carbon\Carbon::parse($collaborateur->date_archive)->format('d/m/Y') }}
+                {{$collaborateur->date_archive->format('d/m/Y') }}
             </span>
         @endif
     </div>

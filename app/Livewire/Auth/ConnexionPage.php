@@ -19,8 +19,7 @@ class ConnexionPage extends Component
     public string $nomAdmin = '';
     public string $motDePasseAdmin = '';
 
-    public function changerOnglet(string $onglet): void
-    {
+    public function changerOnglet($onglet){
         if (! in_array($onglet, ['membres', 'admins'], true)) {
             return;
         }
@@ -29,14 +28,12 @@ class ConnexionPage extends Component
         $this->resetErrorBag();
     }
 
-// 5 essais par minute et par ip
-    private function cleLimite(): string
-    {
+    // 5 essais par minute et par ip
+    private function cleLimite() {
         return 'connexion|' . request()->ip();
     }
 
-    private function bloque(string $champ): bool
-    {
+    private function bloque($champ){
         if (RateLimiter::tooManyAttempts($this->cleLimite(), 5)) {
             $this->addError($champ, 'Trop de tentatives, réessayer dans ' . RateLimiter::availableIn($this->cleLimite()) . ' s.');
             return true;

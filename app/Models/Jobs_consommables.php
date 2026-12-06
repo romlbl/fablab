@@ -9,7 +9,12 @@ use App\Models\Jobs;
 
 class Jobs_consommables extends Model
 {
-    protected $fillable = ['id_job', 'id_consommable', 'quantite', 'cout_tot'];
+    protected $fillable = [
+        'id_job',
+        'id_consommable', 
+        'quantite', 
+        'cout_tot'
+        ];
 
     //relations tables
     public function job(): BelongsTo

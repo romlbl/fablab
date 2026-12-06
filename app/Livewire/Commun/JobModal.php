@@ -15,18 +15,15 @@ use App\Models\Projets;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 
 class JobModal extends Component
 {
-    #[Locked]
+
     public string $role = '';
-    #[Locked]
     public ?int $idUser = null;
-    #[Locked]
     public ?int $idJobModif = null;
     public string $titreModal = 'Ajouter un job';
     public string $boutonModal = 'Créer le job';
@@ -47,8 +44,7 @@ class JobModal extends Component
         'consommables'  => [],
     ];
 
-    public function mount(array $prerempli = [])
-    {
+    public function mount($prerempli = []){
         $this->role = session('auth_role');
         $this->idUser = session('auth_user_id');
         $this->valeursDefaut = $prerempli;
@@ -79,7 +75,7 @@ class JobModal extends Component
         $idClientFiltre = $this->role === 'client' ? $this->idUser : null;
 
         if (! empty($this->job['projet_id'])) {
-            $projet = Projets::with('client:id,nom')->findOrFail((int) $this->job['projet_id']);
+            $projet = Projets::with('client:id,nom')->findOrFail( $this->job['projet_id']);
 
             if ($this->role === 'client' && $projet->id_client !== $this->idUser) {
                 abort(403);
@@ -89,14 +85,14 @@ class JobModal extends Component
             $this->job['client_id'] = $this->job['client_id'] ?? $projet->id_client;
             $idClientFiltre = $this->job['client_id'];
         } elseif ($this->role === 'admin' && ! empty($this->job['client_id'])) {
-            $idClientFiltre = (int) $this->job['client_id'];
+            $idClientFiltre = $this->job['client_id'];
         }
 
         $this->chargerSuggestionsProjets($idClientFiltre);
 
         $idCategorieConsommables = null;
         if (! empty($this->job['machine_id'])) {
-            $machine = Machines::findOrFail((int) $this->job['machine_id']);
+            $machine = Machines::findOrFail($this->job['machine_id']);
             $this->job['machine_id'] = $machine->id;
             $this->job['categorie_id'] = null;
             $idCategorieConsommables = $machine->id_categorie;
@@ -109,7 +105,7 @@ class JobModal extends Component
 
 
     private function calculerDateFin(){
-        $minutes = ((int) ($this->job['duree_heures'] ?: 0) * 60) + (int) ($this->job['duree_minutes'] ?: 0);
+        $minutes = ($this->job['duree_heures'] ?: 0) * 60 + ($this->job['duree_minutes'] ?: 0);
         if ($minutes > 0 && ! empty($this->job['date_debut'])) {
             $this->job['date_fin'] = Carbon::parse($this->job['date_debut'])
                 ->addMinutes($minutes)
@@ -117,19 +113,17 @@ class JobModal extends Component
         }
     }
 
-    public function machineChoisie(int $id) {
+    public function machineChoisie($id) {
         $machine = Machines::with('categorie:id,nom')->findOrFail($id);
         $this->job['machine_id'] = $machine->id;
         $this->job['categorie_id'] = null;
 
         $this->chargerSuggestionsConsommables($machine->id_categorie);
 
-        return $machine->categorie
-            ? ['id' => $machine->categorie->id, 'nom' => $machine->categorie->nom]
-            : null;
+        return $machine->categorie ? ['id' => $machine->categorie->id, 'nom' => $machine->categorie->nom]  : null;
     }
 
-    public function clientChoisi(int $id) {
+    public function clientChoisi($id) {
         abort_unless($this->role === 'admin', 403);
 
         $client = Clients::findOrFail($id);
@@ -144,7 +138,7 @@ class JobModal extends Component
         return $this->job['projet_id'] !== null;
     }
 
-    public function projetChoisi(int $id){
+    public function projetChoisi($id){
         $projet = Projets::with('client:id,nom')->findOrFail($id);
 
         if ($this->role === 'client' && $projet->id_client !== $this->idUser) {
@@ -159,7 +153,7 @@ class JobModal extends Component
         return $client ? ['id' => $client->id, 'nom' => $client->nom] : null;
     }
 
-    private function chargerSuggestionsProjets(?int $idClient = null) {
+    private function chargerSuggestionsProjets($idClient = null) {
         $this->suggestions['projets'] = Projets::query()
             ->when($idClient !== null, fn ($query) => $query->where('id_client', $idClient))
             ->whereNull('date_archive')
@@ -167,7 +161,7 @@ class JobModal extends Component
             ->toArray();
     }
 
-    private function chargerSuggestionsConsommables(?int $idCategorie = null){
+    private function chargerSuggestionsConsommables( $idCategorie = null){
         $this->suggestions['consommables'] = Consommables::query()
             ->with('uniteObjet')
             ->when($idCategorie !== null, fn ($query) => $query->where('id_categorie', $idCategorie))
@@ -181,8 +175,7 @@ class JobModal extends Component
     }
 
     #[On('modifier-job')]
-    public function modifierJob(int $idJob): void
-    {
+    public function modifierJob( $idJob) {
         abort_unless($this->role === 'admin', 403);
         $this->enModification = true;
         $job = Jobs::with('jobConsommables.consommable.uniteObjet')->findOrFail($idJob);
@@ -219,8 +212,7 @@ class JobModal extends Component
     }
 
     #[On('fermer-ajout')]
-    public function resetModal(): void
-    {
+    public function resetModal(){
         $this->reset(['titreModal', 'boutonModal', 'idJobModif']);
         $this->resetErrorBag();
         $this->initialiser();
@@ -232,17 +224,24 @@ class JobModal extends Component
 
         $this->validate([
             'job.description'             => ['nullable', 'string', 'max:500'],
-            'job.machine_id'              => ['nullable', 'exists:machines,id'],
+            'job.machine_id'              => ['nullable', Rule::exists('machines', 'id')],
             'job.categorie_id'            => ['nullable', Rule::exists('categories', 'id')->where('type', TypeCategorie::Humain->value)],
-            'job.projet_id'               => ['nullable', 'exists:projets,id'],
-            'job.client_id'               => ['nullable', 'exists:clients,id'],
-            'job.operateur_id'            => [$estAdmin ? 'required' : 'nullable', 'exists:collaborateurs,id'],
+            'job.projet_id'               => ['nullable', Rule::exists('projets', 'id')],
+            'job.client_id'               => ['nullable', Rule::exists('clients', 'id')],
+            'job.operateur_id'            => [$estAdmin ? 'required' : 'nullable', Rule::exists('collaborateurs', 'id')],
             'job.date_debut'              => ['required', 'date'],
             'job.duree_heures'            => ['nullable', 'integer', 'min:0'],
             'job.duree_minutes'           => ['nullable', 'integer', 'min:0', 'max:59'],
             'job.date_fin'                => ['nullable', 'date'],
-            'job.consommables.*.id'       => ['required', 'exists:consommables,id'],
+            'job.consommables.*.id'       => ['required', Rule::exists('consommables', 'id')],
             'job.consommables.*.quantite' => ['required', 'numeric', 'gt:0'],
+        ],[
+            'job.machine_id.exists' => 'La machine sélectionnée n\'existe pas.',
+            'job.categorie_id.exists' => 'La catégorie sélectionnée n\'existe pas.',
+            'job.projet_id.exists' => 'Le projet sélectionné n\'existe pas.',
+            'job.client_id.exists' => 'Le client sélectionné n\'existe pas.',
+            'job.operateur_id.exists' => 'L\'opérateur sélectionné n\'existe pas.',
+            'job.consommables.*.id.exists' => 'Le consommable sélectionné n\'existe pas.',
         ]);
 
         // catégorie d'un job machine = celle de la machine 
@@ -260,13 +259,12 @@ class JobModal extends Component
 
         $debut = ! $estAdmin || ($mode === 'en cours' && $machine)? now(): Carbon::parse($this->job['date_debut']);
 
-
         $projetId = $this->job['projet_id'];
         if ($projetId && ! $estAdmin) {
             abort_unless(Projets::whereKey($projetId)->where('id_client', $this->idUser)->exists(), 403);
         }
 
-        $minutes = ((int) $this->job['duree_heures'] * 60) + (int) $this->job['duree_minutes'];
+        $minutes = ((int) ($this->job['duree_heures'] ?: 0) * 60) + (int) ($this->job['duree_minutes'] ?: 0);
         if ($minutes > 0) {
             $fin = $debut->copy()->addMinutes($minutes);
         } elseif ($estAdmin && $this->job['date_fin']) {
@@ -311,7 +309,7 @@ class JobModal extends Component
             }
 
             foreach ($this->job['consommables'] as $ligne) {
-                $prix = (float) Consommables::find($ligne['id'])->prix_unite;
+                $prix = Consommables::findOrFail($ligne['id'])->prix_unite;
                 Jobs_consommables::create([
                     'id_job'         => $nouveau->id,
                     'id_consommable' => $ligne['id'],

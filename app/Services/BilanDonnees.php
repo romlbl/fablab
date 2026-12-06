@@ -24,72 +24,59 @@ class BilanDonnees
             ->get();
     }
 
-    public static function formater(float $valeur, string $format = 'temps'): string
-    {
+    public static function formater( $valeur, $format = 'temps'){
         return match ($format) {
-            'nombre' => (string) round($valeur),
+            'nombre' => round($valeur),
             'euro'   => number_format($valeur, 2, ',', ' ') . ' €',
-            default  => self::formaterTemps((int) $valeur),
+            default  => self::formaterTemps($valeur),
         };
     }
 
-    public static function formaterTemps(int $minutes): string
-    {
+    public static function formaterTemps($minutes){
         return sprintf('%02dh %02dm', intdiv($minutes, 60), $minutes % 60);
     }
 
-    private function minutes(Collection $jobs): int
-    {
+    private function minutes(Collection $jobs) {
         return $jobs->sum(fn ($job) => $job->dureeMinutes());
     }
 
-    public function tempsConception(): int
-    {
+    public function tempsConception() {
         return $this->minutes($this->jobs->whereNull('id_machine'));
     }
 
-    public function tempsMachines(): int
-    {
+    public function tempsMachines(){
         return $this->minutes($this->jobs->whereNotNull('id_machine'));
     }
 
-    public function nbJobs(): int
-    {
+    public function nbJobs(){
         return $this->jobs->count();
     }
 
-    public function nbJobsParStatut(): array
-    {
+    public function nbJobsParStatut() {
         return $this->jobs->countBy('statut')->all();
     }
 
-    public function valorisation(): float
-    {
+    public function valorisation() {
         return (float) $this->jobs->sum(fn ($job) => $job->jobConsommables->sum('cout_tot'));
     }
 
-    public function nbProjets(): int
-    {
+    public function nbProjets(){
         return $this->jobs->pluck('id_projet')->filter()->unique()->count();
     }
 
-    public function nbClients(): int
-    {
+    public function nbClients() {
         return $this->jobs->pluck('id_client')->filter()->unique()->count();
     }
 
-    public function nbArretes(): int
-    {
+    public function nbArretes(){
         return $this->jobs->where('statut', 'arrêté')->count();
     }
 
-    public function tauxArret(): float
-    {
+    public function tauxArret(){
         return $this->nbJobs() > 0 ? round($this->nbArretes() / $this->nbJobs() * 100, 1) : 0;
     }
 
-    public function dureeMoyenne(): int
-    {
+    public function dureeMoyenne() {
         return $this->nbJobs() > 0
             ? intdiv($this->tempsConception() + $this->tempsMachines(), $this->nbJobs())
             : 0;
@@ -100,9 +87,8 @@ class BilanDonnees
         '#219653', '#56CCF2', '#2D9CDB', '#BB6BD9', '#9B51E0', '#EB5757', '#FF0000',
     ];
 
-    // regroupe par libellé et additionne une valeur, format attendu par x-stats.donut
-    private function segments(Collection $lignes, callable $libelle, callable $valeur): array
-    {
+    // regroupe par libellé et additionne une valeur
+    private function segments(Collection $lignes, $libelle, $valeur) {
         $segments = [];
 
         foreach ($lignes->groupBy($libelle) as $label => $groupe) {
@@ -110,9 +96,9 @@ class BilanDonnees
 
             if ($total > 0) {
                 $segments[] = [
-                    'label' => (string) $label,
+                    'label' => $label,
                     'value' => $total,
-                    'color' => $this->couleur($segments, (string) $label),
+                    'color' => $this->couleur($segments, $label),
                 ];
             }
         }
@@ -123,8 +109,7 @@ class BilanDonnees
         ];
     }
 
-    private function couleur(array $segments, string $label): string
-    {
+    private function couleur($segments, $label){
         $utilisees = array_column($segments, 'color');
         $prefere = $this->couleursDispo[abs(crc32($label)) % count($this->couleursDispo)];
 
@@ -141,54 +126,40 @@ class BilanDonnees
         return $this->couleursDispo[0];
     }
 
-    private function jobsMachines(): Collection
-    {
+    private function jobsMachines() {
         return $this->jobs->whereNotNull('id_machine');
     }
 
-    // 9
-    public function donutParMachine(): array
-    {
+    public function donutParMachine() {
         return $this->segments($this->jobsMachines(), fn ($j) => $j->machine->nom, fn ($j) => $j->dureeMinutes());
     }
 
-    // 10
-    public function donutParCategorieMachine(): array
-    {
+    public function donutParCategorieMachine(){
         return $this->segments($this->jobsMachines(), fn ($j) => $j->categorie->nom, fn ($j) => $j->dureeMinutes());
     }
 
-    // 11
-    public function donutConception(): array
-    {
+    public function donutConception()  {
         return $this->segments($this->jobs->whereNull('id_machine'), fn ($j) => $j->categorie->nom, fn ($j) => $j->dureeMinutes());
     }
 
-    // 12
-    public function donutStatuts(): array
-    {
+    public function donutStatuts() {
         return $this->segments($this->jobs, fn ($j) => ucfirst($j->statut), fn ($j) => 1);
     }
 
-    // 13
-    public function donutTypesClients(): array
-    {
+    public function donutTypesClients()  {
         return $this->segments($this->jobs, fn ($j) => $j->client?->typeClient?->nom ?? 'Sans client', fn ($j) => $j->dureeMinutes());
     }
 
-    // 14 : lignes de consommables, pas jobs
-    public function donutCoutCategories(): array
-    {
+    public function donutCoutCategories() {
         $lignes = $this->jobs->flatMap(fn ($j) => $j->jobConsommables);
 
-        return $this->segments($lignes, fn ($l) => $l->consommable?->categorie?->nom ?? 'Sans catégorie', fn ($l) => (float) $l->cout_tot);
+        return $this->segments($lignes, fn ($l) => $l->consommable?->categorie?->nom ?? 'Sans catégorie', fn ($l) => $l->cout_tot);
     }
 
-    // top n : [['label' => ..., 'value' => ...], ...] trié par valeur décroissante
-    private function classement(Collection $lignes, callable $libelle, callable $valeur, int $limite = 10): array
-    {
+    // top n 
+    private function classement(Collection $lignes, $libelle, $valeur, $limite = 10) {
         return $lignes->groupBy($libelle)
-            ->map(fn ($groupe, $label) => ['label' => (string) $label, 'value' => $groupe->sum($valeur)])
+            ->map(fn ($groupe, $label) => ['label' => $label, 'value' => $groupe->sum($valeur)])
             ->filter(fn ($ligne) => $ligne['value'] > 0)
             ->sortByDesc('value')
             ->take($limite)
@@ -196,19 +167,15 @@ class BilanDonnees
             ->all();
     }
 
-    // 16
-    public function barresValorisationProjets(): array
-    {
+    public function barresValorisationProjets() {
         return $this->classement(
             $this->jobs->whereNotNull('id_projet'),
             fn ($j) => $j->projet->nom,
-            fn ($j) => (float) $j->jobConsommables->sum('cout_tot')
+            fn ($j) => $j->jobConsommables->sum('cout_tot')
         );
     }
 
-    // 17
-    public function barresHeuresClients(): array
-    {
+    public function barresHeuresClients()  {
         return $this->classement(
             $this->jobs->whereNotNull('id_client'),
             fn ($j) => $j->client->nom,
@@ -216,24 +183,18 @@ class BilanDonnees
         );
     }
 
-    // 19 : classé par coût, quantité dans le libellé
-    public function barresConsommables(): array
-    {
+    public function barresConsommables()  {
         $lignes = $this->jobs->flatMap(fn ($j) => $j->jobConsommables)->filter(fn ($l) => $l->consommable);
 
         return $this->classement(
             $lignes,
             fn ($l) => $l->consommable->nom . ' (' . ($l->consommable->uniteObjet?->unite ?? '') . ')',
-            fn ($l) => (float) $l->cout_tot
+            fn ($l) => $l->cout_tot
         );
     }
 
-    // 18 : jour / semaine / mois selon la taille de la période
-    public function barresEvolution(): array
-    {
-        $jours = ($this->debut && $this->fin)
-            ? (int) Carbon::parse($this->debut)->diffInDays(Carbon::parse($this->fin))
-            : 365;
+    public function barresEvolution(){
+        $jours = ($this->debut && $this->fin) ? Carbon::parse($this->debut)->diffInDays(Carbon::parse($this->fin)): 365;
 
         [$cle, $libelle] = match (true) {
             $jours <= 31  => ['Y-m-d', 'd/m'],
@@ -251,25 +212,21 @@ class BilanDonnees
             ->all();
     }
 
-    // "PLA 210 g, MDF 3 0.5 m²" pour un ensemble de jobs
-    private function resumeConsommables(Collection $jobs): string
-    {
+    private function resumeConsommables(Collection $jobs)  {
         $texte = $jobs->flatMap(fn ($j) => $j->jobConsommables)
             ->filter(fn ($l) => $l->consommable)
             ->groupBy('id_consommable')
             ->map(function ($lignes) {
                 $conso = $lignes->first()->consommable;
 
-                return $conso->nom . ' ' . (float) $lignes->sum('quantite') . ' ' . ($conso->uniteObjet?->unite ?? '');
+                return $conso->nom . ' ' . $lignes->sum('quantite') . ' ' . ($conso->uniteObjet?->unite ?? '');
             })
             ->implode(', ');
 
         return $texte ?: '-';
     }
 
-    // 21 : par machine
-    public function tableMachines(): array
-    {
+    public function tableMachines() {
         return $this->jobs->whereNotNull('id_machine')
             ->groupBy('id_machine')
             ->map(function ($groupe) {
@@ -286,9 +243,7 @@ class BilanDonnees
             ->sortByDesc('tri')->pluck('ligne')->values()->all();
     }
 
-    // 22 : par projet
-    public function tableProjets(): array
-    {
+    public function tableProjets()  {
         return $this->jobs->whereNotNull('id_projet')
             ->groupBy('id_projet')
             ->map(function ($groupe) {
@@ -308,9 +263,7 @@ class BilanDonnees
             ->sortByDesc('tri')->pluck('ligne')->values()->all();
     }
 
-    // 23 : par consommable
-    public function tableConsommables(): array
-    {
+    public function tableConsommables()  {
         return $this->jobs->flatMap(fn ($j) => $j->jobConsommables)
             ->filter(fn ($l) => $l->consommable)
             ->groupBy('id_consommable')
@@ -322,7 +275,7 @@ class BilanDonnees
                     'ligne' => [
                         $conso->nom,
                         $conso->categorie?->nom ?? '-',
-                        (float) $lignes->sum('quantite') . ' ' . ($conso->uniteObjet?->unite ?? ''),
+                        $lignes->sum('quantite') . ' ' . ($conso->uniteObjet?->unite ?? ''),
                         self::formater($lignes->sum('cout_tot'), 'euro'),
                     ],
                 ];
@@ -330,9 +283,7 @@ class BilanDonnees
             ->sortByDesc('tri')->pluck('ligne')->values()->all();
     }
 
-    // 24 : jobs arrêtés
-    public function tableArretes(): array
-    {
+    public function tableArretes()  {
         return $this->jobs->where('statut', 'arrêté')
             ->sortByDesc('debut')
             ->map(fn ($j) => [
@@ -346,8 +297,7 @@ class BilanDonnees
             ->values()->all();
     }
 
-    public function kpis(): array
-    {
+    public function kpis() {
         $statuts = collect($this->nbJobsParStatut())->map(fn ($n, $s) => $n . ' ' . $s)->implode(' - ');
 
         return [
@@ -362,8 +312,7 @@ class BilanDonnees
         ];
     }
 
-    public function donuts(): array
-    {
+    public function donuts() {
         return [
             ['titre' => 'Temps par machine', 'format' => 'temps', 'donnees' => $this->donutParMachine()],
             ['titre' => 'Temps par catégorie de machine', 'format' => 'temps', 'donnees' => $this->donutParCategorieMachine()],
@@ -374,8 +323,7 @@ class BilanDonnees
         ];
     }
 
-    public function histogrammes(): array
-    {
+    public function histogrammes() {
         return [
             ['titre' => 'Évolution du temps', 'format' => 'temps', 'couleur' => '#00b1d8', 'donnees' => $this->barresEvolution()],
             ['titre' => 'Top valorisation par projet ', 'format' => 'euro', 'couleur' => '#10203E', 'donnees' => $this->barresValorisationProjets()],
@@ -384,8 +332,7 @@ class BilanDonnees
         ];
     }
 
-    public function tableaux(): array
-    {
+    public function tableaux() {
         return [
             ['titre' => 'Par machine', 'colonnes' => ['Machine', 'Jobs', 'Temps', 'Consommables'], 'lignes' => $this->tableMachines()],
             ['titre' => 'Par projet', 'colonnes' => ['Projet', 'Client', 'Jobs', 'Temps', 'Valorisation'], 'lignes' => $this->tableProjets()],

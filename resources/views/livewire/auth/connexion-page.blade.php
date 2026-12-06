@@ -1,4 +1,4 @@
-<div class="w-[80vw] max-w-[620px] sm:w-full filter drop-shadow-xl" data-purpose="login-modal">
+<div class="w-[90vw] max-w-[620px] sm:w-full filter drop-shadow-xl" data-purpose="login-modal">
 
     <div class="flex w-full" >
         <button type="button" id="members-tab" wire:click="changerOnglet('membres')" class="w-1/2 px-2 py-4 text-center font-display text-sm min-[380px]:text-base sm:text-lg leading-tight justify-center transition-colors relative rounded-tl-3xl rounded-tr-2xl touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-cyan {{ $onglet === 'membres' ? 'font-bold bg-white text-brand-navy border-t border-l border-brand-border z-10' : 'font-medium bg-[#EBF0F6] text-slate-500 border-t border-r border-l border-brand-border/60 hover:bg-[#E2E8F0] hover:text-brand-navy z-0' }}">

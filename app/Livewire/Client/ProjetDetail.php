@@ -14,8 +14,7 @@ class ProjetDetail extends Component
     public $projetId;
     public Projets $projet;
 
-    public function mount(int|string $projetId): void
-    {
+    public function mount($projetId){
         $this->projetId = $projetId;
         $this->projet = Projets::findOrFail($this->projetId);
     }

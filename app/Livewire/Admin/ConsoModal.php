@@ -38,13 +38,11 @@ class ConsoModal extends Component
         'prix'           => null,
     ];
 
-    public function mount(): void
-    {
+    public function mount() {
         $this->chargerSuggestions();
     }
 
-    private function chargerSuggestions(): void
-    {
+    private function chargerSuggestions() {
         $this->suggestions = [
             'categories'   => Categories::orderBy('nom')->pluck('nom', 'id')->toArray(),
             'unites'       => Unites::orderBy('unite')->pluck('unite', 'id')->toArray(),
@@ -54,8 +52,7 @@ class ConsoModal extends Component
     }
 
     #[On('ouvrir-ajout-conso')]
-    public function ouvrirCreation(): void
-    {
+    public function ouvrirCreation(){
         $this->consoId = null;
         $this->titreModal = 'Nouveau consommable';
         $this->boutonModal = 'Ajouter le consommable';
@@ -78,8 +75,7 @@ class ConsoModal extends Component
     }
 
     #[On('modifier-conso')]
-    public function modifierConso($idConso): void
-    {
+    public function modifierConso($idConso) {
         $conso = Consommables::find($idConso);
 
         if (! $conso) {
@@ -113,19 +109,17 @@ class ConsoModal extends Component
     }
 
     #[On('option-rapide-ajoutee')]
-    public function onOptionRapideAjoutee(string $champ, int|string $id, string $nom): void
-    {
+    public function onOptionRapideAjoutee($champ, $id, $nom) {
         $this->chargerSuggestions();
 
         $cleId = $champ . '_id';
         if (array_key_exists($cleId, $this->conso)) {
-            $this->conso[$cleId] = is_numeric($id) ? (int) $id : $id;
+            $this->conso[$cleId] = $id;
             $this->dispatch('option-rapide-selectionnee', champ: $champ, id: $id, nom: $nom);
         }
     }
 
-    public function enregistrerConso(): void
-    {
+    public function enregistrerConso() {
 
         $this->validate([
             'conso.nom'            => ['required', 'string', 'max:255'],
@@ -135,6 +129,11 @@ class ConsoModal extends Component
             'conso.fournisseur_id' => ['nullable', Rule::exists('fournisseurs', 'id')],
             'conso.format_id'      => ['nullable', Rule::exists('formats', 'id')],
             'conso.prix'           => ['nullable', 'numeric', 'min:0', 'decimal:0,3'],
+        ],[
+            'conso.nom.required'            => 'Veuillez saisir un nom.',
+            'conso.unite_id.required'       => 'Veuillez sélectionner une unité.',
+            'conso.fournisseur_id.exists'   => 'Le fournisseur sélectionné est invalide.',
+            'conso.format_id.exists'        => 'Le format sélectionné est invalide.',
         ]);
 
         $nomConso = trim((string) ($this->conso['nom'] ?? ''));

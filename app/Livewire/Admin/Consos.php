@@ -25,17 +25,15 @@ class Consos extends Component
         'dateFin'      => null,
     ];
 
-    public function mount()
-    {
-        // client connecté et non archivé, sinon accès refusé
+    public function mount(){
+        // admin connecté et non archivé, sinon accès refusé
         $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
         abort_unless($this->admin, 403);
         $this->consommables = Consommables::all();
         return view('livewire.admin.consos');
     }
 
-    public function archiverConso($idConso)
-    {
+    public function archiverConso($idConso){
         $conso = Consommables::find($idConso);
 
         if (! $conso) {
@@ -73,8 +71,7 @@ class Consos extends Component
     }
 
     #[Computed]
-    public function resultats()
-    {
+    public function resultats(){
         $this->consommables = Consommables::avecDetails()
             ->filtrer($this->filtres)
             ->rechercher($this->search)
@@ -85,8 +82,7 @@ class Consos extends Component
     }
 
 
-    public function render()
-    {
+    public function render(){
         return view('livewire.admin.consos',[
             'items' => $this->items,
         ]);

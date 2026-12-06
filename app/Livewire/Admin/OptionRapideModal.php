@@ -26,13 +26,11 @@ class OptionRapideModal extends Component
     #[On('ouvrir-option-rapide')]
     #[On('ouvrir-option-rapide-categorie')]
     public function ouvrir($suggestionNom = null, $type = null) {
-        $typeCible = $type && config("options_rapides.{$type}")
-            ? $type
-            : $this->type;
+        $typeCible = $type && config("options_rapides.{$type}") ? $type : $this->type;
 
         $this->appliquerConfig($typeCible);
         $this->resetValidation();
-        $this->nom = trim((string) $suggestionNom);
+        $this->nom = trim($suggestionNom);
         $this->typeMachine = true;
         $this->ouverte = true;
     }
@@ -44,8 +42,8 @@ class OptionRapideModal extends Component
     }
 
     public function enregistrer() {
-        $cfg = $this->configActuelle();
-        $min = (int) ($cfg['min_longueur'] ?? 2);
+        $cfg = config("options_rapides.{$this->type}") ?? config('options_rapides.categorie_machine');;
+        $min = $cfg['min_longueur'] ?? 2;
 
         $this->validate([
             'nom' => ['required', 'string', "min:{$min}", 'max:120'],
@@ -56,7 +54,6 @@ class OptionRapideModal extends Component
 
         $nomPropre = trim($this->nom);
 
-        /** @var class-string<Model> $modelClass */
         $modelClass = $cfg['model'];
         $colonneNom = $cfg['colonne_nom'] ?? 'nom';
 
@@ -74,7 +71,7 @@ class OptionRapideModal extends Component
             $valeursCreation
         );
 
-        $libelle = (string) ($enregistrement->{$colonneNom} ?? $nomPropre);
+        $libelle = $enregistrement->{$colonneNom} ?? $nomPropre;
 
         $this->dispatch(
             'option-rapide-ajoutee',
@@ -85,7 +82,7 @@ class OptionRapideModal extends Component
             nom: $libelle,
         );
 
-        // Compatibilité rétroactive avec l'ancien événement catégorie
+        // compatibilité avec avant
         if (($cfg['champ'] ?? null) === 'categorie') {
             $this->dispatch(
                 'categorie-ajoutee',
@@ -103,11 +100,7 @@ class OptionRapideModal extends Component
         $this->type = $type;
         $this->titre = $cfg['titre'] ?? 'Nouvelle option';
         $this->labelChamp = $cfg['label'] ?? 'Nom';
-        $this->afficherTypeMachine = (bool) ($cfg['afficher_type_machine'] ?? false);
-    }
-
-    private function configActuelle() {
-        return config("options_rapides.{$this->type}") ?? config('options_rapides.categorie_machine');
+        $this->afficherTypeMachine = $cfg['afficher_type_machine'] ?? false;
     }
 
     public function render() {

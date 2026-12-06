@@ -1,4 +1,4 @@
- @props(['machine', 'modifiable' => false])
+@props(['machine', 'modifiable' => false])
 
 @php($aImage = filled($machine->chemin_image))
 
@@ -46,11 +46,11 @@
         @if (session('auth_role') === 'admin')
             <div class="shrink-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-100 pt-3">
                 <span class="text-xs text-slate-500">
-                    {{ \Carbon\Carbon::parse($machine->date_creation)->format('d/m/Y') }}
+                    {{ \Illuminate\Support\Carbon::parse($machine->date_creation)->format('d/m/Y') }}
                 </span>
                 @if ($machine->date_archive !== null)
                     <span class="text-xs text-slate-500">
-                        {{ \Carbon\Carbon::parse($machine->date_archive)->format('d/m/Y') }}
+                        {{ \Illuminate\Support\Carbon::parse($machine->date_archive)->format('d/m/Y') }}
                     </span>
                 @endif
             </div>

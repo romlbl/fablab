@@ -26,9 +26,8 @@ class CollabDetailModal extends Component
     ];
 
     #[On('details-collab')]
-    public function ouvrir($idCollab): void
-    {
-        $collab = Collaborateurs::with(['typeContrat', 'projets'])->find($idCollab);
+    public function ouvrir($idCollab){
+        $collab = Collaborateurs::with(['projets'])->find($idCollab);
 
         if (! $collab) {
             return;
@@ -41,23 +40,17 @@ class CollabDetailModal extends Component
         $this->ouverte = true;
     }
 
-    public function updatedSelecteurConception(): void
-    {
+    public function updatedSelecteurConception() {
         $this->synchroniserFiltresPeriode();
     }
 
     #[On('fermer-details')]
-    public function fermer(): void
-    {
+    public function fermer() {
         $this->ouverte = false;
         $this->collab = null;
     }
 
-    /**
-     * @return array{0: Carbon, 1: Carbon}
-     */
-    private function bornesPeriode(?string $periode = null): array
-    {
+    private function bornesPeriode($periode = null) {
         $cle = $periode ?? $this->selecteurConception;
 
         $debut = match ($cle) {
@@ -70,8 +63,7 @@ class CollabDetailModal extends Component
         return [$debut, now()];
     }
 
-    private function synchroniserFiltresPeriode(): void
-    {
+    private function synchroniserFiltresPeriode(){
         [$debut, $fin] = $this->bornesPeriode($this->selecteurConception);
 
         $this->filtres['operateurs'] = $this->collab ? [$this->collab->id] : [];
@@ -79,8 +71,7 @@ class CollabDetailModal extends Component
         $this->filtres['dateFin'] = $fin->toDateString();
     }
 
-    private function statsConception(): array
-    {
+    private function statsConception(){
         if (! $this->collab) {
             return [
                 'segments' => [],
@@ -96,8 +87,7 @@ class CollabDetailModal extends Component
         return $this->segments($jobs, $this->selecteurConception);
     }
 
-    private function statsProjets(): array
-    {
+    private function statsProjets(){
         if (! $this->collab) {
             return [];
         }
@@ -113,8 +103,7 @@ class CollabDetailModal extends Component
             ->all();
     }
 
-    private function segments($jobs, $periode): array
-    {
+    private function segments($jobs, $periode) {
         $segments = [];
         [$debut, $fin] = $this->bornesPeriode($periode);
 
@@ -132,12 +121,11 @@ class CollabDetailModal extends Component
             $minutes = $groupe->sum(fn ($job) => $job->dureeMinutes());
 
             if ($minutes > 0) {
-                $label = (string) $categorie;
 
                 $segments[] = [
-                    'label' => $label,
+                    'label' => $categorie,
                     'value' => $minutes,
-                    'color' => $this->couleurPourSegment($segments, $label),
+                    'color' => $this->couleurPourSegment($segments, $categorie),
                 ];
             }
         }
@@ -148,8 +136,7 @@ class CollabDetailModal extends Component
         ];
     }
 
-    private function couleurPourSegment($segments, $label): string
-    {
+    private function couleurPourSegment($segments, $label) {
         $utilisees = array_column($segments, 'color');
         $prefere = $this->couleursDispo[abs(crc32($label)) % count($this->couleursDispo)];
 

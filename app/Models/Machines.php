@@ -94,6 +94,7 @@ class Machines extends Model
 
         return round($secondesTotales / 3600, 2);
     }
+
     //scopes
     public function scopeAvecDetails($query){
         return $query->with(['categorie']);
@@ -117,7 +118,7 @@ class Machines extends Model
     }
 
     public function scopeRechercher( $query,$recherche) {
-        $terme = trim((string) $recherche);
+        $terme = trim( $recherche);
 
         if ($terme === '') {
             return $query;

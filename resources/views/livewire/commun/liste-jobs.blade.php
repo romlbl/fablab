@@ -41,7 +41,7 @@
 
 <div class="w-full">
     <div class="h-full" style="--jobs-cols: {{ $gridCols }}; --jobs-min: {{ $minWidth }}px">
-        <div class="{{ ! $estTel ? 'xl:min-w-[var(--jobs-min)]' : '' }}">
+        <div class="{{ ! $estTel ? 'xl:min-w-[var(--jobs-min)]' : '' }}" wire:poll.3s="verifierNouveauxJobs">
 
             <!-- en-tete tableau -->
             @unless ($estTel)
@@ -69,7 +69,7 @@
 
             <div class="flex w-full flex-col gap-3 {{ ! $estTel ? 'xl:pt-3' : '' }}">
                 @foreach ($jobs as $job)
-                    <x-cartes.job-carte :job="$job" :visible="$visible" :page="$page" :mode="$mode" />
+                    <x-cartes.job-carte :job="$job" :visible="$visible" :page="$page" :mode="$mode" wire:key="job-{{ $job->id }}" />
                 @endforeach
             </div>
 

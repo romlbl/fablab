@@ -26,15 +26,13 @@ class Accueil extends Component
     ];
 
     public function mount() {
+
         // admin connecté et non archivé, sinon accès refusé
         $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
         abort_unless($this->admin, 403);
         
         $this->valeursDefaults["operateur_id"] = $this->admin->id;
     }
-
-    //tri par job les plus chere
-
  
     #[Computed]
     public function statsConception(){

@@ -103,6 +103,11 @@ class MachineModal extends Component
             'machine.nom'          => ['required', 'string', 'max:255'],
             'machine.description'  => ['nullable', 'string'],
             'machine.categorie_id' => ['nullable', Rule::exists('categories', 'id')],
+        ],[
+            'machine.nom.required' => 'Veuillez saisir un nom pour la machine.',
+            'machine.nom.max' => 'Le nom de la machine ne peut pas dépasser 255 caractères.',
+            'machine.description.nullable' => 'La description de la machine doit être une chaîne de caractères.',
+            'machine.categorie_id.exists' => 'La catégorie de la machine sélectionnée n\'existe pas.',
         ]);
 
         $nomMachine = trim((string) ($this->machine['nom'] ?? ''));

@@ -118,7 +118,7 @@ class Projets extends Model
     }
 
     public function scopeRechercher( $query,$recherche) {
-        $terme = trim((string) $recherche);
+        $terme = trim($recherche);
 
         if ($terme === '') {
             return $query;
@@ -132,7 +132,7 @@ class Projets extends Model
 
     public static function filtrerValorisation($projets, $min = 0, $max = 0) {
         return $projets->filter(function ($projet) use ($min, $max) {
-            $val = (float) $projet->valorisation();
+            $val = $projet->valorisation();
 
             return $val >= $min && ($max <= 0 || $val <= $max);
         });

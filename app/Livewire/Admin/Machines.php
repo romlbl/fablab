@@ -23,17 +23,15 @@ class Machines extends Component
         'dateFin'      => null,
     ];
 
-    public function mount()
-    {
-        // client connecté et non archivé, sinon accès refusé
+    public function mount() {
+        // admin connecté et non archivé, sinon accès refusé
         $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
         abort_unless($this->admin, 403);
         $this->machines = MachinesModel::all();
         return view('livewire.admin.machines');
     }
 
-    public function archiverMachine($idMachine)
-    {
+    public function archiverMachine($idMachine) {
         $machine = MachinesModel::find($idMachine);
 
         if (! $machine) {

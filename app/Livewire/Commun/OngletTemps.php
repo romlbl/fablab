@@ -18,8 +18,7 @@ class OngletTemps extends Component
     public array $triCategories = [];
     public array $choixCate = [];
 
-    public function mount(): void
-    {
+    public function mount() {
         $this->machines = $this->projet->machines()->get();
         $this->setInfos();
         $this->choixCate = Categories::pluck('nom', 'id')->toArray();
@@ -34,7 +33,7 @@ class OngletTemps extends Component
             if ( $tri === []  || ($tri && in_array($machine->id_categorie, $tri))) {
                 $tempsTotal = $jobsParMachine
                     ->get($machine->id, collect())
-                    ->sum(fn ($job) => $job->debut->diffInMinutes($job->fin));
+                    ->sum(fn ($job) => $job->fin ? $job->fin->diffInMinutes($job->debut) : 0);
 
                 $this->infos[] = [
                     'chemin_image' => $machine->chemin_image,
@@ -48,7 +47,7 @@ class OngletTemps extends Component
         //partie conception
         $jobsConception = $this->projet->jobs()->whereNull('id_machine')->get();
         foreach ($jobsConception as $job) {
-            if ( $tri === []  || ($tri && in_array($job->categorie->id, $tri))) {
+            if ( $job->fin !== null && $tri === []  || ($tri && in_array($job->categorie->id, $tri))) {
                 $tempsTotalConception = $job->debut->diffInMinutes($job->fin);
                 $this->infos[] = [
                     'chemin_image' => '',

@@ -41,12 +41,12 @@ class Accueil extends Component
         abort_unless($this->client, 403);
     }
 
-    // l'event relance render() : donuts et conso se mettent à jour
+    // l'event relance render() pour maj donuts et conso
     #[On('job-ajoute')]
     public function rafraichir(){
     }
 
-    // tous les jobs du client, chargés une seule fois
+    // tous les jobs du client
     #[Computed]
     public function jobsClient(){
         return $this->client->jobs()
@@ -96,7 +96,7 @@ class Accueil extends Component
             ->all();
     }
 
-    // listes des filtres : [libellé, [id => nom]]
+    // filtres
     #[Computed]
     public function items(){
         return [
@@ -117,9 +117,9 @@ class Accueil extends Component
 
             if ($minutes > 0) {
                 $segments[] = [
-                    'label' => (string) $label,
+                    'label' => $label,
                     'value' => $minutes,
-                    'color' => $this->couleurPourSegment($segments, (string) $label),
+                    'color' => $this->couleurPourSegment($segments,  $label),
                 ];
             }
         } 

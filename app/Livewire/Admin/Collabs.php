@@ -22,9 +22,8 @@ class Collabs extends Component
         'dateFin'    => null,
     ];
 
-    public function mount()
-    {   
-        // client connecté et non archivé, sinon accès refusé
+    public function mount() {   
+        // admin connecté et non archivé, sinon accès refusé
         $this->admin = Collaborateurs::whereNull('date_archive')->find(session('auth_user_id'));
         abort_unless($this->admin, 403);
         $this->collaborateurs = Collaborateurs::all();

@@ -6,6 +6,7 @@ use App\Models\Clients;
 use App\Models\Types_client as TypeClient;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class ClientModal extends Component
@@ -24,21 +25,18 @@ class ClientModal extends Component
         'code_acces'     => '',
     ];
 
-    public function mount(): void
-    {
+    public function mount() {
         $this->chargerSuggestions();
         $this->reinitialiser();
     }
 
-    private function chargerSuggestions(): void
-    {
+    private function chargerSuggestions(){
         $this->suggestions = [
             'types' => TypeClient::orderBy('nom')->pluck('nom', 'id')->toArray(),
         ];
     }
 
-    public function reinitialiser(): void
-    {
+    public function reinitialiser(){
         $this->resetValidation();
         $this->clientId = null;
         $this->titreModal = 'Nouveau client';
@@ -50,8 +48,7 @@ class ClientModal extends Component
         ];
     }
 
-    public function genererCodeUnique(): string
-    {
+    public function genererCodeUnique(){
         do {
             $code = Str::upper(Str::random(8));
             $hash = Clients::hashCode($code);
@@ -65,16 +62,14 @@ class ClientModal extends Component
     }
 
     #[On('ouvrir-ajout-client')]
-    public function ouvrirCreation(): void
-    {
+    public function ouvrirCreation(){
         $this->reinitialiser();
         $this->chargerSuggestions();
         $this->dispatch('client-charge');
     }
 
     #[On('ouvrir-modif-client')]
-    public function ouvrirModification(int $id): void
-    {
+    public function ouvrirModification($id) {
         $this->resetValidation();
         $this->chargerSuggestions();
 
@@ -93,20 +88,17 @@ class ClientModal extends Component
     }
 
     #[On('option-rapide-ajoutee')]
-    public function onOptionRapideAjoutee(string $champ, int|string $id, string $nom): void
-    {
+    public function onOptionRapideAjoutee($champ, $id, $nom){
         $this->chargerSuggestions();
 
         if ($champ === 'type') {
-            $idNormalise = is_numeric($id) ? (int) $id : $id;
-            $this->client['type_client_id'] = $idNormalise;
-            $this->dispatch('option-rapide-selectionnee', champ: $champ, id: $idNormalise, nom: $nom);
+            $this->client['type_client_id'] = $id;
+            $this->dispatch('option-rapide-selectionnee', champ: $champ, id: $id, nom: $nom);
         }
     }
 
     #[On('modifier-client')]
-    public function modifierClient($idClient): void
-    {
+    public function modifierClient($idClient){
         $client = Clients::find($idClient);
 
         if (! $client) {
@@ -128,17 +120,16 @@ class ClientModal extends Component
         $this->dispatch('client-charge');
     }
 
-    public function enregistrerClient(): void
-    {
+    public function enregistrerClient(){
         $this->validate([
             'client.nom'            => ['required', 'string', 'max:255'],
-            'client.type_client_id' => ['required', 'integer', 'exists:types_clients,id'],
+            'client.type_client_id' => ['required', 'integer', Rule::exists('types_clients', 'id')],
             'client.code_acces'     => ['nullable', 'string', 'min:2', 'max:64'],
         ], [
             'client.nom.required'            => 'Veuillez saisir un nom de client.',
             'client.type_client_id.required' => 'Veuillez choisir un type de client.',
             'client.type_client_id.exists'   => 'Le type de client sélectionné est invalide.',
-            'client.code_acces.min'          => 'Le code de connexion doit contenir au moins 4 caractères.',
+            'client.code_acces.min'          => 'Le code de connexion doit contenir au moins 2 caractères.',
         ]);
 
         $codeClair = trim((string) ($this->client['code_acces'] ?? ''));
@@ -156,12 +147,10 @@ class ClientModal extends Component
             return;
         }
 
-        $modele = $this->clientId
-            ? Clients::findOrFail($this->clientId)
-            : new Clients();
+        $modele = $this->clientId ? Clients::findOrFail($this->clientId) : new Clients();
 
-        $modele->nom = trim((string) $this->client['nom']);
-        $modele->id_type_client = (int) $this->client['type_client_id'];
+        $modele->nom = trim($this->client['nom']);
+        $modele->id_type_client = $this->client['type_client_id'];
 
         if (! $this->clientId) {
             $modele->date_creation = now();

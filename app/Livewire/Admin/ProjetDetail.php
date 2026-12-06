@@ -15,8 +15,7 @@ class ProjetDetail extends Component
     public $projetId;
     public Projets $projet;
 
-    public function mount(int|string $projetId): void
-    {
+    public function mount( $projetId) {
         $this->projetId = $projetId;
         $this->projet = Projets::findOrFail($this->projetId);
     }
@@ -33,8 +32,7 @@ class ProjetDetail extends Component
                 'machine', 'categorie', 'projet',
                 'jobConsommables.consommable.categorie',
                 'jobConsommables.consommable.uniteObjet',
-            ])
-            ->get();
+            ])->get();
     }
 
     #[Computed]
@@ -71,8 +69,8 @@ class ProjetDetail extends Component
             ->all();
     }
 
-        // regroupe les jobs par libellé et additionne les minutes
-    private function segments(Collection $jobs, callable $libelle){
+    // regroupe les jobs par libellé et additionne les minutes
+    private function segments($jobs,$libelle){
         $segments = [];
 
         foreach ($jobs->groupBy($libelle) as $label => $groupe) {
@@ -80,9 +78,9 @@ class ProjetDetail extends Component
 
             if ($minutes > 0) {
                 $segments[] = [
-                    'label' => (string) $label,
+                    'label' => $label,
                     'value' => $minutes,
-                    'color' => $this->couleurPourSegment($segments, (string) $label),
+                    'color' => $this->couleurPourSegment($segments, $label),
                 ];
             }
         }
@@ -93,7 +91,7 @@ class ProjetDetail extends Component
         ];
     }
 
-    private function couleurPourSegment(array $segments, string $label){
+    private function couleurPourSegment($segments, $label){
         $utilisees = array_column($segments, 'color');
         $prefere = $this->couleursDispo[abs(crc32($label)) % count($this->couleursDispo)];
 

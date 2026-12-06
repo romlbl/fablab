@@ -30,24 +30,22 @@ class Jobs extends Model
         'arrêté'     => 'Arrêté',
     ];
 
-    protected function casts(): array
-    {
+    protected function casts() {
         return [
             'debut' => 'datetime',
             'fin'   => 'datetime',
         ];
     }
 
-    public function dureeMinutes(): int
-    {
+    public function dureeMinutes() {
         if (! $this->debut || ! $this->fin) {
             return 0;
         }
 
-        return (int) $this->debut->diffInMinutes($this->fin);
+        return $this->debut->diffInMinutes($this->fin);
     }
 
-    // relations chargées pour les listes
+    //scopes
     public function scopeAvecDetails($q) {
         return $q->with([
             'machine', 'categorie', 'client', 'projet', 'operateur',
@@ -55,7 +53,6 @@ class Jobs extends Model
         ]);
     }
 
-    // client : ses jobs, admin : tous
     public function scopeVisiblePar($q, $role, $id){
         return match ($role) {
             'client' => $q->where('id_client', $id),
@@ -76,7 +73,7 @@ class Jobs extends Model
 
         foreach ($colonnes as $cle => $colonne) {
             if (! empty($filtres[$cle])) {
-                $q->whereIn($colonne, (array) $filtres[$cle]);
+                $q->whereIn($colonne, $filtres[$cle]);
             }
         }
 
@@ -99,7 +96,6 @@ class Jobs extends Model
         return $q;
     }
 
-    // recherche 
     public function scopeRechercher( $q, $terme, $admin = false){
         $terme = trim($terme);
         if ($terme === '') {
@@ -123,7 +119,6 @@ class Jobs extends Model
     }
 
     //relations tables
-
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(Categories::class, 'id_categorie');

@@ -3,7 +3,6 @@
 namespace App\Livewire\Commun;
 
 use App\Models\Jobs;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Reactive;
 use Livewire\Component;
@@ -12,17 +11,18 @@ class ListeJobs extends Component
 {
     #[Reactive]
     public array $filtres = [];
-
     #[Reactive]
     public ?string $recherche = '';
-
-    #[Locked]
-    public string $ChampTri = 'debut';
-
-    #[Locked]
+    public string $ChampTri = 'id';
     public string $valeurTri = 'desc';
+    public int $dernierJobId = 0;
 
-    private function colonnesVisibles() {
+    public function mount() {
+        $this->dernierJobId = (int) Jobs::max('id');
+    }
+
+    private function colonnesVisibles()
+    {
         return match (session('auth_role')) {
             'client' => ['description', 'projet', 'machine', 'debut', 'fin', 'consommables', 'catégorie', 'statut'],
             'admin'  => ['description', 'projet', 'machine', 'debut', 'fin', 'consommables', 'catégorie', 'statut', 'client', 'prix', 'operateur', 'action'],
@@ -31,12 +31,21 @@ class ListeJobs extends Component
     }
 
     #[On('job-ajoute')]
-    public function rafraichir()
-    {
+    public function rafraichir()  {
+        $this->dernierJobId = Jobs::max('id');
     }
 
-    public function tri($champ){
-        if (! in_array($champ, ['debut', 'fin'], true)) {
+    public function verifierNouveauxJobs() {
+        $idMaxActuel = Jobs::max('id');
+
+        if ($idMaxActuel > $this->dernierJobId) {
+            $this->dernierJobId = $idMaxActuel;
+        }
+    }
+
+    public function tri($champ)
+    {
+        if (! in_array($champ, ['id', 'debut', 'fin'], true)) {
             return;
         }
 
@@ -45,7 +54,8 @@ class ListeJobs extends Component
     }
 
     // admin seulement
-    public function stopJob( $idJob) {
+    public function stopJob($idJob)
+    {
         abort_unless(session('auth_role') === 'admin', 403);
 
         Jobs::where('id', $idJob)
@@ -53,7 +63,8 @@ class ListeJobs extends Component
             ->update(['statut' => 'arrêté', 'fin' => now()]);
     }
 
-    public function marquerJobTermine($jobId) {
+    public function marquerJobTermine($jobId)
+    {
         Jobs::where('id', $jobId)
             ->visiblePar(session('auth_role'), session('auth_user_id'))
             ->where('statut', 'en cours')
@@ -61,7 +72,8 @@ class ListeJobs extends Component
             ->update(['statut' => 'terminé']);
     }
 
-    public function render() {
+    public function render()
+    {
         $jobs = Jobs::avecDetails()
             ->visiblePar(session('auth_role'), session('auth_user_id'))
             ->filtrer($this->filtres)

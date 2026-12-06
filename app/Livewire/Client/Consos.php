@@ -21,29 +21,17 @@ class Consos extends Component
             ->pluck('nom', 'id')
             ->toArray();
     }
-
+ 
     #[Computed]
     public function resultats(){
-        $query = Consommables::query()->with('categorie');
-        $terme = trim($this->search);
-
-        if ($terme !== '') {
-            $echappe = addcslashes($terme, '%_\\');
-            $motif = '%' . $echappe . '%';
-
-            $query->where(function ($q) use ($motif) {
-                $q->where('nom', 'like', $motif)
-                    ->orWhere('description', 'like', $motif);
-            });
-        }
-
         $categoriesIds = array_values(array_map('intval', array_filter($this->filtreCategories)));
+        $this->consommables = Consommables::avecDetails()
+            ->filtrer(['categories' => $categoriesIds])
+            ->rechercher($this->search)
+            ->orderBy('nom')
+            ->get();
 
-        if ($categoriesIds !== []) {
-            $query->whereIn('id_categorie', $categoriesIds);
-        }
-
-        return $query->orderBy('nom')->get();
+        return $this->consommables;
     }
 
     public function render()

@@ -99,7 +99,7 @@ class ProjetModal extends Component
 
         $cleId = $champ . '_id';
         if (array_key_exists($cleId, $this->projet)) {
-            $this->projet[$cleId] = is_numeric($id) ? (int) $id : $id;
+            $this->projet[$cleId] = $id;
             $this->dispatch('option-rapide-selectionnee', champ: $champ, id: $id, nom: $nom);
         }
     }
@@ -110,9 +110,15 @@ class ProjetModal extends Component
             'projet.description'  => ['nullable', 'string'],
             'projet.client_id'    => ['nullable', 'exists:clients,id'],
             'projet.categorie_id' => ['nullable', Rule::exists('categories_projets', 'id')],
+        ],[
+            'projet.titre.required' => 'Veuillez saisir un titre pour le projet.',
+            'projet.titre.max' => 'Le titre du projet ne peut pas dépasser 255 caractères.',
+            'projet.description.nullable' => 'La description du projet doit être une chaîne de caractères.',
+            'projet.client_id.exists' => 'Le client sélectionné n\'existe pas.',
+            'projet.categorie_id.exists' => 'La catégorie du projet sélectionnée n\'existe pas.',
         ]);
 
-        $nomProjet = trim((string) ($this->projet['titre'] ?? ''));
+        $nomProjet = trim($this->projet['titre'] ?? '');
 
         $this->cheminImage = ChampCropperImage::finaliserImage(
             currentPath: $this->cheminImage,

@@ -19,8 +19,7 @@ class OngletConsos extends Component
     public array $triCategories = [];
     public array $choixCate = [];
 
-    public function mount(): void
-    {
+    public function mount()  {
         $this->jobsProjets = $this->projet->jobs()->get();
         $this->setInfos();
         $this->choixCate = Categories::pluck('nom', 'id')->toArray();

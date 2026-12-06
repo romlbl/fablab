@@ -39,7 +39,7 @@ class OngletJobs extends Component
         }
     }
 
-    // listes des filtres : [libellé, [id => nom]]
+    // listes des filtres  [libellé, [id => nom]]
     #[Computed]
     public function items(){
 
