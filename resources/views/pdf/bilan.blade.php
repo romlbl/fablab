@@ -26,9 +26,7 @@
 
     <h1>Bilan Fablab</h1>
     <p class="gris">
-        Période : {{ $b->debut ? \Carbon\Carbon::parse($b->debut)->format('d/m/Y') : '...' }}
-        au {{ $b->fin ? \Carbon\Carbon::parse($b->fin)->format('d/m/Y') : '...' }}
-        - généré le {{ now()->format('d/m/Y H:i') }}
+        Période : {{ $b->debut ? \Carbon\Carbon::parse($b->debut)->format('d/m/Y') : '...' }} au {{ $b->fin ? \Carbon\Carbon::parse($b->fin)->format('d/m/Y') : '...' }} - généré le {{ now()->format('d/m/Y H:i') }}
     </p>
 
     <h2>Indicateurs</h2>

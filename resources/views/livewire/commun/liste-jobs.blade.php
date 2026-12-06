@@ -23,11 +23,7 @@
         'action'       => ['label' => 'Action',                 'min' => 80,  'fr' => 0],
     ];
 
-    $affichees = array_filter(
-        $colonnes,
-        fn ($col, $cle) => in_array($cle, $visible, true)
-            && ! ($masquerAction && $cle === 'action'),
-        ARRAY_FILTER_USE_BOTH
+    $affichees = array_filter($colonnes, fn ($col, $cle) => in_array($cle, $visible, true) && ! ($masquerAction && $cle === 'action'), ARRAY_FILTER_USE_BOTH
     );
 
     $gridCols = collect($affichees)
@@ -56,12 +52,9 @@
                                 {{ $col['label'] }}
                             </button>
                         @else
-                            <div @class([
-                                'min-w-0',
-                                'sticky z-30 bg-[#FAF8FF] pl-2 text-center shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.04)]' => in_array($cle, ['statut', 'action'], true),
-                                'right-20' => $cle === 'statut' && $actionVisible,
-                                'right-0'  => ($cle === 'statut' && ! $actionVisible) || $cle === 'action',
-                            ])>{{ $col['label'] }}</div>
+                            <div @class([ 'min-w-0', 'sticky z-30 bg-[#FAF8FF] pl-2 text-center shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.04)]' => in_array($cle, ['statut', 'action'], true), 'right-20' => $cle === 'statut' && $actionVisible, 'right-0'  => ($cle === 'statut' && ! $actionVisible) || $cle === 'action',])>
+                                {{ $col['label'] }}
+                            </div>
                         @endif
                     @endforeach
                 </div>

@@ -5,14 +5,10 @@
         <div class="mb-5">
             <h2 class="text-2xl text-center font-bold text-slate-900 tracking-tight">Temps conception</h2>
         </div>
-        <x-stats.donut
-            wire:key="donut-conception"
-            titre=""
+        <x-stats.donut wire:key="donut-conception" titre="" modele="selecteurConception"
             :total="$statsConception['total']"
             :segments="$statsConception['segments']"
-            :selecteurs="['semaine' => 'Cette semaine', 'mois' => 'Ce mois-ci', 'annee' => 'Cette année']"
-            modele="selecteurConception"
-        />
+            :selecteurs="['semaine' => 'Cette semaine', 'mois' => 'Ce mois-ci', 'annee' => 'Cette année']" />
     </div>
 
     <!-- projets -->
@@ -21,10 +17,7 @@
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Projets principaux</h2>
         </div>
 
-        <div class="flex flex-row flex-nowrap items-start gap-4 sm:gap-6 px-2 py-4
-                    overflow-x-auto overflow-y-hidden overscroll-x-contain
-                    snap-x snap-mandatory scroll-pl-2
-                    [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
+        <div class="flex flex-row flex-nowrap items-start gap-4 sm:gap-6 px-2 py-4 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory scroll-pl-2 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
             @foreach ($admin->projets as $projet)
                 <div class="shrink-0 snap-start w-64 sm:w-72">
                     <x-cartes.projet-carte :projet="$projet" />
@@ -35,8 +28,7 @@
 </section>
 
 <!--jobs -->
-<section wire:key="section-jobs" 
-x-data="{ modalFiltres: false, modalExport : false, modalAjout : false,  }" 
+<section wire:key="section-jobs" x-data="{ modalFiltres: false, modalExport : false, modalAjout : false,  }" 
 @fermer-filtres.window="modalFiltres = false" 
 @fermer-export.window="modalExport = false" 
 @fermer-ajout.window="modalAjout = false" 
@@ -44,7 +36,7 @@ x-data="{ modalFiltres: false, modalExport : false, modalAjout : false,  }"
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center space-x-3">
-            <h2 class="text-2xl font-bold text-slate-900 tracking-tight" id="jobs-heading">Jobs</h2>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Jobs</h2>
         </div>
         <div class="flex items-center gap-2.5 w-full md:w-auto">
             <button type="button" @click="modalExport = true" class="flex-1 md:flex-none inline-flex items-center justify-center space-x-1.5 px-3.5 py-2.5 md:py-2 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:cursor-pointer transition-colors shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E]">

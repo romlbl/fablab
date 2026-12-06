@@ -8,7 +8,6 @@
     $petit = 36;
     $angle = -M_PI / 2;
 
-    // un secteur plein par segment (anneau)
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">';
     $svg .= '<circle cx="60" cy="60" r="48" fill="none" stroke="#F1F5F9" stroke-width="24"/>';
 

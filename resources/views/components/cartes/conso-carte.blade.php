@@ -2,7 +2,7 @@
 
 @php($aImage = filled($consommable->chemin_image))
 
-<article @click="$dispatch('ouvrir-details')"  wire:click="$dispatch('details-conso', { idConso: {{$consommable->id}} })" @class(['group relative flex h-[520px] w-full max-w-[280px] flex-col items-center gap-2.5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-6 py-4 shadow-sm transition-shadow hover:shadow-md','justify-between' => ! $aImage, ])>
+<article @click="$dispatch('ouvrir-details')"  wire:click="$dispatch('details-conso', { idConso: {{$consommable->id}} })" @class(['group relative flex h-[300px] md:h-[520px] w-full max-w-[280px] flex-col items-center gap-2.5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-6 py-4 shadow-sm transition-shadow hover:shadow-md','justify-between' => ! $aImage, ])>
     @if (session('auth_role') === 'admin' && $modifiable)
         <div class="absolute top-3 right-3 z-10 flex gap-2">
             <button type="button" @click="modalAjout = true" onclick="event.preventDefault(); event.stopPropagation();" wire:click="$dispatch('modifier-conso', { idConso: {{$consommable->id}} })"

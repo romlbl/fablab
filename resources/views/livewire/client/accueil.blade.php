@@ -5,29 +5,20 @@
           <h2 class="text-2xl font-bold text-slate-900 tracking-tight" id="stats-heading">Indicateurs</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-            <x-stats.donut
-                wire:key="donut-machines"
-                titre="Temps machines"
+            <x-stats.donut wire:key="donut-machines"  modele="selecteurMachines" titre="Temps machines"
                 :total="$statsMachines['total']"
                 :segments="$statsMachines['segments']"
-                :selecteurs="['machine' => 'Par machine', 'projet' => 'Par projet']"
-                modele="selecteurMachines"
-            />
+                :selecteurs="['machine' => 'Par machine', 'projet' => 'Par projet']"/>
  
-            <x-stats.donut
-                wire:key="donut-conception"
-                titre="Temps conception"
+            <x-stats.donut wire:key="donut-conception" modele="selecteurConception" titre="Temps conception"
                 :total="$statsConception['total']"
                 :segments="$statsConception['segments']"
-                :selecteurs="['poste' => 'Par poste', 'projet' => 'Par projet']"
-                modele="selecteurConception"
-            />
+                :selecteurs="['poste' => 'Par poste', 'projet' => 'Par projet']"/>
 
             <x-stats.resume-consos
                 wire:key="resume-consos"
                 titre="Consommables utilisés"
-                :data="$dataConsommables"
-            />
+                :data="$dataConsommables"/>
         </div>
     </section>
 
@@ -37,10 +28,7 @@
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Projets</h2>
         </div>
 
-        <div class="flex flex-row flex-nowrap items-start gap-4 sm:gap-6 px-2 py-4
-                    overflow-x-auto overflow-y-hidden overscroll-x-contain
-                    snap-x snap-mandatory scroll-pl-2
-                    [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
+        <div class="flex flex-row flex-nowrap items-start gap-4 sm:gap-6 px-2 py-4 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory scroll-pl-2 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent]">
             @foreach ($client->projets as $projet)
                 <div class="shrink-0 snap-start w-64 sm:w-72">
                     <x-cartes.projet-carte :projet="$projet" />

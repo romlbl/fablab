@@ -151,11 +151,8 @@
                                     @click="choisir(caseJour.iso)"
                                     @mouseenter="dateSurvolee = caseJour.iso"
                                     x-text="caseJour.jour"
-                                    :class="{
-                                        'bg-[#10203E] font-bold text-white': estBorne(caseJour.iso),
-                                        'bg-[#10203E]/15 text-[#10203E]': dansPlage(caseJour.iso),
-                                        'text-slate-700 hover:bg-slate-100': !estBorne(caseJour.iso) && !dansPlage(caseJour.iso)
-                                    }"></button>
+                                    :class="{ 'bg-[#10203E] font-bold text-white': estBorne(caseJour.iso), 'bg-[#10203E]/15 text-[#10203E]': dansPlage(caseJour.iso), 'text-slate-700 hover:bg-slate-100': !estBorne(caseJour.iso) && !dansPlage(caseJour.iso)}">
+                                    </button>
                             </template>
                             <template x-if="!caseJour.iso">
                                 <span class="block h-8 w-8"></span>

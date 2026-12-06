@@ -12,12 +12,12 @@
 
 </section>
 
-<section class="w-full h-130 overflow-y-auto flex flex-col md:flex-row items-center md:items-start md:flex-wrap gap-6 p-2">
+<section class="w-full h-80 md:h-130 overflow-y-auto grid grid-cols-2 md:flex md:flex-row items-start md:flex-wrap gap-6 p-2">
     @foreach ($this->resultats as $element)
-        <div class="flex w-full h-full max-w-[280px]  flex-col items-center justify-between gap-3 px-6 py-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow group relative">
+        <div class="flex w-full h-full max-w-70 flex-col items-center justify-between gap-3 px-6 py-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow group relative">
             @if ($element['chemin_image'])
                 <div class="w-full">
-                    <img class="block w-full aspect-[2/3] object-cover rounded-2xl shadow-sm" loading="lazy" src="{{ \Illuminate\Support\Facades\Storage::url($element['chemin_image'])}}" alt="Image non disponible">
+                    <img class="block w-full aspect-2/3 object-cover rounded-2xl shadow-sm" loading="lazy" src="{{ \Illuminate\Support\Facades\Storage::url($element['chemin_image'])}}" alt="Image non disponible">
                 </div>
             @endif
             <div class="w-full text-center">

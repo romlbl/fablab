@@ -12,7 +12,7 @@
 
     <section class="bg-white rounded-b-3xl border-x border-b border-brand-border shadow-xl p-6 sm:p-8 md:p-12 relative z-10 -mt-px">
 
-        {{-- panneau membre --}}
+        {{-- fenetre membre --}}
         <div id="members-panel" class="{{ $onglet === 'membres' ? '' : 'hidden' }}">
             <form wire:submit="connecterMembre" class="space-y-6 md:space-y-8" x-data="{ voir: false }">
                 <div class="space-y-3">
@@ -44,7 +44,7 @@
             </form>
         </div>
 
-        {{-- panneau admin --}}
+        {{-- fenetre admin --}}
         <div id="admins-panel" class="{{ $onglet === 'admins' ? '' : 'hidden' }}">
             <form wire:submit="connecterAdmin" class="space-y-5 md:space-y-6" x-data="{ voir: false }">
                 <div class="space-y-3">

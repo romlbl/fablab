@@ -33,10 +33,10 @@ class OngletTemps extends Component
             if ( $tri === []  || ($tri && in_array($machine->id_categorie, $tri))) {
                 $tempsTotal = $jobsParMachine
                     ->get($machine->id, collect())
-                    ->sum(fn ($job) => $job->fin ? $job->fin->diffInMinutes($job->debut) : 0);
+                    ->sum(fn ($job) => $job->fin ? $job->fin->diffInMinutes($job->debut, true) : 0);
 
                 $this->infos[] = [
-                    'chemin_image' => $machine->chemin_image,
+                    'chemin_image' => $machine->chemin_image?? '',
                     'nom' => $machine->nom,
                     'temps_total' => $tempsTotal,
                     'categorie' => $machine->categorie->nom,
@@ -48,7 +48,7 @@ class OngletTemps extends Component
         $jobsConception = $this->projet->jobs()->whereNull('id_machine')->get();
         foreach ($jobsConception as $job) {
             if ( $job->fin !== null && $tri === []  || ($tri && in_array($job->categorie->id, $tri))) {
-                $tempsTotalConception = $job->debut->diffInMinutes($job->fin);
+                $tempsTotalConception = $job->fin->diffInMinutes($job->debut, true);
                 $this->infos[] = [
                     'chemin_image' => '',
                     'nom' => $job->categorie->nom,

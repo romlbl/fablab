@@ -9,7 +9,7 @@
 
 <div class="flex flex-col h-full  justify-between">
     <div class="space-y-8"> 
-        {{-- en-tête user --}}
+        <!-- en-tête user -->
         <div class="border-b border-slate-100 pb-2 pt-2">
             <div class="flex items-start justify-between gap-3">
                 <h2 class="min-w-0 text-lg font-bold leading-tight text-slate-900">
@@ -23,12 +23,11 @@
             </div>
         </div>
 
-        {{-- nav--}}
+        <!-- nav-->
         <nav class="space-y-1.5">
             @foreach ($liensClient as $lien)
                 @php $actif = request()->routeIs($lien['pattern']); @endphp
-                <a href="{{ route($lien['route']) }}"
-                class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold {{ $actif ? 'font-bold bg-[#10203E] text-white shadow-sm transition-all' : 'text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900' }}">
+                <a href="{{ route($lien['route']) }}"class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold {{ $actif ? 'font-bold bg-[#10203E] text-white shadow-sm transition-all' : 'text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900' }}">
                     <span>{{ $lien['label'] }}</span>
                     @if ($lien['route'] === 'client.accueil')
                         <livewire:client.pastille-jobs-arretes />

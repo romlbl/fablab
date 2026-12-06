@@ -2,12 +2,11 @@
     @if ($ouverte && $conso)
         @php
             $aImage = filled($conso->chemin_image);
-            $fournisseurNom = $conso->fournisseur?->nom ?? $conso->fournisseur ?? null;
             $uniteLibelle = $conso->uniteObjet?->unite ?? '';
         @endphp
         <div wire:key="conso-detail-modal-{{ $conso->id }}" class="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
             <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90 bg-white text-slate-800 shadow-2xl lg:flex lg:flex-col lg:overflow-hidden">
-                {{-- En-tête : figé uniquement sur desktop (lg+) --}}
+                <!-- en tête -->
                 <div class="flex items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-5 sm:px-8 lg:shrink-0">
                     <h3 class="text-2xl font-bold text-slate-900">
                         {{ $conso->nom }}
@@ -17,9 +16,8 @@
                     </button>
                 </div>
 
-                {{-- Corps de la modale --}}
+                <!-- principal -->
                 <div class="w-full rounded-b-3xl px-6 pt-6 sm:px-8 sm:pt-8 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
-                    {{-- Partie supérieure : figée uniquement sur desktop (lg+) --}}
                     <div class="lg:shrink-0">
                         <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
                             @if ($aImage)
@@ -54,14 +52,14 @@
                                         <p class="mt-1 truncate text-sm font-medium text-slate-700">
                                             {{ $conso->categorie?->nom ?? 'Non catégorisée' }}
                                         </p>
-                                    </div>
+                                    </div> 
                                 </div>
 
                                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div class="min-w-0">
                                         <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Fournisseur</p>
                                         <p class="mt-1 truncate text-sm font-medium text-slate-700">
-                                            {{ filled($fournisseurNom) ? $fournisseurNom : 'Non renseigné' }}
+                                            {{ $conso->fournisseur?->nom ?? 'Non renseigné' }}
                                         </p>
                                     </div>
 

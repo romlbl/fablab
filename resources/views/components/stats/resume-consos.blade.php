@@ -5,9 +5,7 @@
 
 @php
     $estAdmin = session('auth_role') === 'admin';
-    $grilleCols = $estAdmin
-        ? 'grid-cols-[minmax(0,1fr)_auto_auto]'
-        : 'grid-cols-[minmax(0,1fr)_auto]';
+    $grilleCols = $estAdmin ? 'grid-cols-[minmax(0,1fr)_auto_auto]' : 'grid-cols-[minmax(0,1fr)_auto]';
 @endphp
 
 <article class="sm:col-span-2 xl:col-span-1 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card flex flex-col justify-start hover:shadow-card-hover transition-all duration-300">
@@ -16,7 +14,7 @@
     </div>
 
     <div class="mt-2 space-y-3">
-        {{-- En-tête --}}
+        <!-- en tête -->
         <div class="grid {{ $grilleCols }} items-center gap-x-4 text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100">
             <span>Intitulé</span>
             <span class="text-right">Quantité</span>
@@ -25,7 +23,7 @@
             @endif
         </div>
 
-        {{-- Lignes --}}
+        <!-- lignes -->
         <div class="flex flex-col space-y-1.5 max-h-60 overflow-y-auto">
             @foreach ($data as $consommable)
                 <div class="grid {{ $grilleCols }} items-start gap-x-4 gap-y-1.5 py-2.5 border-b border-slate-100/70 font-body text-xs hover:bg-slate-50/80 rounded-lg px-1 transition-colors">

@@ -81,8 +81,7 @@
                 suggestionNom: this.saisie[champ] || ''
             });
         }
-    }"
->
+    }">
     <div @click.self="$dispatch('fermer-ajout')" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 sm:p-6">
         <div class="my-auto flex h-[80dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]">
 
@@ -94,12 +93,7 @@
             </div>
 
             <form id="{{ $uid }}-form" wire:submit="enregistrerProjet" @keydown.enter.prevent class="custom-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 font-body sm:space-y-6 sm:p-8">
-                <livewire:commun.champ-cropper-image
-                    ratio="16/9"
-                    folder="projets"
-                    filename="couverture-projet"
-                    wire:model="cheminImage"
-                />
+                <livewire:commun.champ-cropper-image ratio="16/10" folder="projets" filename="couverture-projet" wire:model="cheminImage" />
                 @error('cheminImage')
                     <p class="{{ $aide }}">{{ $message }}</p>
                 @enderror

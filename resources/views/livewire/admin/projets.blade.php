@@ -1,5 +1,4 @@
-<main class="flex flex-col gap-6"
-    x-data="{ modalFiltres: false, modalAjout : false}" 
+<main class="flex flex-col gap-6" x-data="{ modalFiltres: false, modalAjout : false}" 
     @fermer-filtres.window="modalFiltres = false" 
     @fermer-ajout.window="modalAjout = false" 
     @keydown.escape.window="modalFiltres = false, modalAjout = false">
@@ -25,12 +24,7 @@
     </section>
 
     <div x-show="modalFiltres" x-cloak @click.self="modalFiltres = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 ">
-        <x-filtres.modal :items="$items" :slider="[
-        'libelle' => 'Valorisation',
-        'min'     => 'filtres.coutMin',
-        'max'     => 'filtres.coutMax',
-        'plafond' => $this->plafondCout,]" 
-        />
+        <x-filtres.modal :items="$items" :slider="[ 'libelle' => 'Valorisation', 'min' => 'filtres.coutMin', 'max' => 'filtres.coutMax', 'plafond' => $this->plafondCout,]"  />
     </div>
 
     <section class="w-full flex flex-col items-center md:flex-row md:flex-wrap md:items-start gap-6 p-2">

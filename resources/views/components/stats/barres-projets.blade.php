@@ -11,9 +11,7 @@
     $listeBarres = collect($barres)->map(function ($barre, $index) use ($couleurs) {
         $nom = is_array($barre) ? ($barre['label'] ?? $barre['nom'] ?? '') : ($barre->label ?? $barre->nom ?? '');
         $valeur = is_array($barre) ? ($barre['value'] ?? $barre['valeur'] ?? 0) : ($barre->value ?? $barre->valeur ?? 0);
-        $couleur = is_array($barre)
-            ? ($barre['color'] ?? $barre['couleur'] ?? $couleurs[$index % count($couleurs)])
-            : ($barre->color ?? $barre->couleur ?? $couleurs[$index % count($couleurs)]);
+        $couleur = is_array($barre) ? ($barre['color'] ?? $barre['couleur'] ?? $couleurs[$index % count($couleurs)]) : ($barre->color ?? $barre->couleur ?? $couleurs[$index % count($couleurs)]);
 
         return [
             'nom' => (string) $nom,
@@ -22,14 +20,10 @@
         ];
     })->filter(fn ($item) => $item['nom'] !== '');
 
-    $valeurMax = $max !== null
-        ? max((float) $max, 0.0001)
-        : max((float) ($listeBarres->max('valeur') ?? 0), 0.0001);
+    $valeurMax = $max !== null ? max((float) $max, 0.0001) : max((float) ($listeBarres->max('valeur') ?? 0), 0.0001);
 
     $formaterValeur = function (float $val) use ($unite): string {
-        $arrondie = abs($val - round($val)) < 0.001
-            ? (string) (int) round($val)
-            : number_format($val, 1, ',', ' ');
+        $arrondie = abs($val - round($val)) < 0.001 ? (string) (int) round($val) : number_format($val, 1, ',', ' ');
 
         return trim($arrondie . ($unite !== '' ? ' ' . $unite : ''));
     };
@@ -48,9 +42,7 @@
         <div class="mt-6 flex h-52 items-end justify-around gap-3 border-b border-l border-slate-200 px-3 pb-0">
             @foreach ($listeBarres as $barre)
                 @php
-                    $pourcentage = $barre['valeur'] > 0
-                        ? max(4, min(100, round(($barre['valeur'] / $valeurMax) * 100, 1)))
-                        : 0;
+                    $pourcentage = $barre['valeur'] > 0 ? max(4, min(100, round(($barre['valeur'] / $valeurMax) * 100, 1))) : 0;
                 @endphp
 
                 <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
@@ -58,11 +50,7 @@
                         {{ $formaterValeur($barre['valeur']) }}
                     </span>
 
-                    <div
-                        class="w-full max-w-10 rounded-t-lg transition-all duration-300"
-                        style="height: {{ $pourcentage }}%; background-color: {{ $barre['couleur'] }};"
-                        title="{{ $barre['nom'] }} : {{ $formaterValeur($barre['valeur']) }}"
-                    ></div>
+                    <div class="w-full max-w-10 rounded-t-lg transition-all duration-300" style="height: {{ $pourcentage }}%; background-color: {{ $barre['couleur'] }};"title="{{ $barre['nom'] }} : {{ $formaterValeur($barre['valeur']) }}" ></div>
 
                     <span class="max-w-full mb-1.5 text-center text-xs font-medium text-slate-600" title="{{ $barre['nom'] }}">
                         {{ $barre['nom'] }}

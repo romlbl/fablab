@@ -57,11 +57,7 @@
     </div>
     <div class="mt-6 pt-4 border-t border-slate-100">
         @if (!empty($selecteurs))
-            <select
-                @if ($modele)
-                    wire:model.live="{{ $modele }}"
-                @endif
-                class="w-full text-base sm:text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-slate-700 hover:bg-slate-100/80 focus:border-[#10203E] focus:ring-1 focus:ring-[#10203E] transition-colors cursor-pointer">
+            <select @if ($modele) wire:model.live="{{ $modele }}" @endif class="w-full text-base sm:text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-slate-700 hover:bg-slate-100/80 focus:border-[#10203E] focus:ring-1 focus:ring-[#10203E] transition-colors cursor-pointer">
                 @foreach ($selecteurs as $cle => $libelle)
                     <option value="{{ $cle }}">{{ $libelle }}</option>
                 @endforeach

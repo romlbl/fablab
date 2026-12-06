@@ -21,25 +21,11 @@
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
 
-        <x-stats.donut
-            wire:key="donut-machines"
-            titre="Temps machines"
-            :total="$statsMachines['total']"
-            :segments="$statsMachines['segments']"
-        />
+        <x-stats.donut wire:key="donut-machines" titre="Temps machines" :total="$statsMachines['total']"  :segments="$statsMachines['segments']" />
 
-        <x-stats.donut
-            wire:key="donut-conception"
-            titre="Temps conception"
-            :total="$statsConception['total']"
-            :segments="$statsConception['segments']"
-        />
+        <x-stats.donut wire:key="donut-conception" titre="Temps conception" :total="$statsConception['total']" :segments="$statsConception['segments']"/>
 
-        <x-stats.resume-consos
-            wire:key="resume-consos"
-            titre="Consommables utilisés"
-            :data="$dataConsommables"
-        />
+        <x-stats.resume-consos wire:key="resume-consos"  titre="Consommables utilisés" :data="$dataConsommables" />
 
     </div> 
     </section>

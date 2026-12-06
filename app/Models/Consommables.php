@@ -13,6 +13,7 @@ use App\Models\Format;
 use App\Models\Unites;
 use App\Models\Job_consommables;
 use App\Models\Jobs;
+use App\Models\Fournisseurs;
 
 
 
@@ -46,6 +47,11 @@ class Consommables extends Model
     public function format(): BelongsTo
     {
         return $this->belongsTo(Format::class, 'id_format');
+    }
+
+    public function fournisseur(): BelongsTo
+    {
+        return $this->belongsTo(Fournisseurs::class, 'fournisseur');
     }
 
     public function uniteObjet(): BelongsTo

@@ -3,7 +3,7 @@
         @php($aImage = filled($machine->chemin_image))
         <div wire:key="machine-detail-modal-{{ $machine->id }}" class="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
             <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90 bg-white text-slate-800 shadow-2xl lg:flex lg:flex-col lg:overflow-hidden">
-                {{-- En-tête : figé uniquement sur desktop (lg+) --}}
+            <!-- en tête-->
                 <div class="flex items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-5 sm:px-8 lg:shrink-0">
                     <h3 class="text-2xl font-bold text-slate-900">
                         {{ $machine->nom }}
@@ -13,9 +13,8 @@
                     </button>
                 </div>
 
-                {{-- Corps de la modale --}}
+                <!-- principal -->
                 <div class="w-full rounded-b-3xl px-6 pt-6 sm:px-8 sm:pt-8 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
-                    {{-- Partie supérieure : figée uniquement sur desktop (lg+) --}}
                     <div class="lg:shrink-0">
                         <div class="flex flex-col items-center gap-6 sm:flex-row">
                             @if ($aImage)
@@ -53,7 +52,7 @@
                             </div>
                         </div>
 
-                        {{-- Barre d'onglets : figée uniquement sur desktop (lg+) --}}
+                        <!-- barre onglets-->
                         <div class="relative z-10 mt-8 flex border-b border-slate-200">
                             <button type="button" wire:click="choisirOnglet('jobs')" class="px-4 py-3 text-sm font-bold transition-colors hover:cursor-pointer {{ $onglet === 'jobs' ? 'border-b-2 border-[#10203E] text-[#10203E]' : 'border-b-2 border-transparent text-slate-500 hover:text-slate-800' }}">
                                 Jobs récents
@@ -64,7 +63,7 @@
                         </div>
                     </div>
 
-                    {{-- Contenu de l'onglet : scroll interne uniquement à partir de lg --}}
+                    <!-- Contenu onglet-->
                     <div class="w-full py-5 pb-6 text-sm text-slate-600 sm:pb-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                         @if ($onglet === 'jobs')
                             <livewire:commun.liste-jobs :filtres="$filtres" page="machines" :key="'liste-jobs-' . md5(json_encode($filtres))" mode="tel" />

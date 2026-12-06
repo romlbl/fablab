@@ -30,7 +30,7 @@
         <x-filtres.modal :items="$items" />
     </div>
 
-    <section class="w-full flex flex-col items-center md:flex-row md:flex-wrap md:items-start gap-6 p-2">
+    <section class="w-full grid grid-cols-2 items-start gap-3 p-2 md:flex md:flex-row md:flex-wrap md:gap-6">
         @foreach ($this->resultats as $conso)
             <x-cartes.conso-carte :consommable="$conso" modifiable='true'  :key="'results-' . md5($search)" />
         @endforeach

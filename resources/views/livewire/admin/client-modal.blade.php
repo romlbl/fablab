@@ -99,13 +99,9 @@
 
             this.client.code_acces = resultat;
         }
-    }"
->
+    }">
     <div @click.self="$dispatch('fermer-ajout')" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 sm:p-6">
-        <div
-            :class="active === 'type' ? 'overflow-visible' : 'overflow-hidden'"
-            class="relative my-auto flex h-[80dvh] w-full max-w-lg flex-col rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]"
-        >
+        <div :class="active === 'type' ? 'overflow-visible' : 'overflow-hidden'" class="relative my-auto flex h-[80dvh] w-full max-w-lg flex-col rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]">
 
             <div class="relative z-10 flex items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-4 sm:px-8 sm:py-5">
                 <h2 id="{{ $uid }}-titre" class="text-lg font-bold tracking-tight text-slate-900">{{ $titreModal }}</h2>
@@ -124,11 +120,10 @@
                         @enderror
                     </div>
 
-                    {{-- Suggestion type client --}}
+                    <!-- suggestion type client -->
                     <div class="relative z-30" @click.outside="active === 'type' && (active = null)">
                         <label for="{{ $uid }}-type" class="{{ $etiquette }}">Type de client</label>
-                        <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-type" autocomplete="off"
-                            x-model="saisie.type"
+                        <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-type" autocomplete="off" x-model="saisie.type"
                             @focus="active = 'type'"
                             @input="saisirType($event.target.value)"
                             @keydown.enter="choisirPremierType($event)"
@@ -151,16 +146,12 @@
                         @enderror
                     </div>
 
-                    {{-- Code de connexion --}}
+                    <!-- code connexion -->
                     <div>
                         <label for="{{ $uid }}-code" class="{{ $etiquette }}">Code de connexion</label>
                         <div class="flex gap-2">
                             <input id="{{ $uid }}-code" type="text" x-model="client.code_acces" autocomplete="off" class="min-w-0 flex-1 font-mono uppercase {{ $champ }}">
-                            <button
-                                type="button"
-                                @click="genererCode(8)"
-                                class="flex-none rounded-xl border border-[#10203E] px-4 py-2.5 text-sm font-bold text-[#10203E] transition-colors hover:bg-[#10203E]/5 hover:cursor-pointer active:scale-95"
-                            >
+                            <button  type="button"  @click="genererCode(8)" class="flex-none rounded-xl border border-[#10203E] px-4 py-2.5 text-sm font-bold text-[#10203E] transition-colors hover:bg-[#10203E]/5 hover:cursor-pointer active:scale-95">
                                 Générer
                             </button>
                         </div>

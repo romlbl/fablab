@@ -12,22 +12,13 @@
     </div>
 
     <form wire:submit="mettreAJourMotDePasse" class="mt-6 space-y-5 md:space-y-6">
-        {{-- Mot de passe actuel --}}
         <div class="space-y-2.5" x-data="{ voir: false }">
             <label for="current-password-input" class="block font-display text-base font-semibold text-brand-navy">
                 Mot de passe actuel
             </label>
             <div class="relative">
-                <input id="current-password-input"
-                       name="current_password"
-                       :type="voir ? 'text' : 'password'"
-                       wire:model="motDePasseActuel"
-                       autocomplete="current-password"
-                       required
-                       class="block w-full min-w-0 h-14 pl-4 sm:pl-5 pr-12 rounded-2xl bg-brand-input border border-brand-border text-brand-navy text-base placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition-all">
-                <button type="button"
-                        @click="voir = !voir"
-                        class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-[#64748B] hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan transition-colors cursor-pointer touch-manipulation">
+                <input id="current-password-input" name="current_password" :type="voir ? 'text' : 'password'" wire:model="motDePasseActuel" autocomplete="current-password" required class="block w-full min-w-0 h-14 pl-4 sm:pl-5 pr-12 rounded-2xl bg-brand-input border border-brand-border text-brand-navy text-base placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition-all">
+                <button type="button" @click="voir = !voir" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-[#64748B] hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan transition-colors cursor-pointer touch-manipulation">
                     <span x-show="!voir" x-cloak>
                         <x-dynamic-component component="icones.oeil-ouvert" class="w-5 h-5" />
                     </span>
@@ -41,23 +32,13 @@
             @enderror
         </div>
 
-        {{-- Nouveau mot de passe --}}
         <div class="space-y-2.5" x-data="{ voir: false }">
             <label for="new-password-input" class="block font-display text-base font-semibold text-brand-navy">
                 Nouveau mot de passe
             </label>
             <div class="relative">
-                <input id="new-password-input"
-                       name="new_password"
-                       :type="voir ? 'text' : 'password'"
-                       wire:model="nouveauMotDePasse"
-                       autocomplete="new-password"
-                       minlength="8"
-                       required
-                       class="block w-full min-w-0 h-14 pl-4 sm:pl-5 pr-12 rounded-2xl bg-brand-input border border-brand-border text-brand-navy text-base placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition-all">
-                <button type="button"
-                        @click="voir = !voir"
-                        class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-[#64748B] hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan transition-colors cursor-pointer touch-manipulation">
+                <input id="new-password-input" name="new_password" :type="voir ? 'text' : 'password'" wire:model="nouveauMotDePasse" autocomplete="new-password" minlength="8" required class="block w-full min-w-0 h-14 pl-4 sm:pl-5 pr-12 rounded-2xl bg-brand-input border border-brand-border text-brand-navy text-base placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition-all">
+                <button type="button" @click="voir = !voir" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-[#64748B] hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan transition-colors cursor-pointer touch-manipulation">
                     <span x-show="!voir" x-cloak>
                         <x-dynamic-component component="icones.oeil-ouvert" class="w-5 h-5" />
                     </span>
@@ -71,23 +52,13 @@
             @enderror
         </div>
 
-        {{-- Confirmation du mot de passe --}}
         <div class="space-y-2.5" x-data="{ voir: false }">
             <label for="confirm-password-input" class="block font-display text-base font-semibold text-brand-navy">
                 Confirmation du mot de passe
             </label>
             <div class="relative">
-                <input id="confirm-password-input"
-                       name="new_password_confirmation"
-                       :type="voir ? 'text' : 'password'"
-                       wire:model="confirmationMotDePasse"
-                       autocomplete="new-password"
-                       minlength="8"
-                       required
-                       class="block w-full min-w-0 h-14 pl-4 sm:pl-5 pr-12 rounded-2xl bg-brand-input border border-brand-border text-brand-navy text-base placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition-all">
-                <button type="button"
-                        @click="voir = !voir"
-                        class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-[#64748B] hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan transition-colors cursor-pointer touch-manipulation">
+                <input id="confirm-password-input" name="new_password_confirmation" :type="voir ? 'text' : 'password'" wire:model="confirmationMotDePasse" autocomplete="new-password" minlength="8" required class="block w-full min-w-0 h-14 pl-4 sm:pl-5 pr-12 rounded-2xl bg-brand-input border border-brand-border text-brand-navy text-base placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-cyan focus:border-brand-cyan transition-all">
+                <button type="button" @click="voir = !voir" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-[#64748B] hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan transition-colors cursor-pointer touch-manipulation">
                     <span x-show="!voir" x-cloak>
                         <x-dynamic-component component="icones.oeil-ouvert" class="w-5 h-5" />
                     </span>
@@ -102,15 +73,11 @@
         </div>
 
         <div class="pt-2 md:pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
-            <button type="button"
-                    @click="modalMdp = false"
-                    class="w-full sm:w-auto justify-center font-display font-semibold text-base px-6 py-3 text-brand-navy transition-all duration-200 flex items-center gap-2 rounded-2xl cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan">
+            <button type="button" @click="modalMdp = false" class="w-full sm:w-auto justify-center font-display font-semibold text-base px-6 py-3 text-brand-navy transition-all duration-200 flex items-center gap-2 rounded-2xl cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan">
                 Annuler
             </button>
 
-            <button type="submit"
-                    wire:loading.attr="disabled"
-                    class="w-full sm:w-auto justify-center font-display font-semibold text-base px-8 py-3 bg-brand-navy hover:bg-brand-navy-light text-white shadow-md hover:shadow-lg transition-all duration-200 transform active:scale-95 flex items-center gap-2 border border-brand-navy rounded-2xl cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 disabled:opacity-50">
+            <button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto justify-center font-display font-semibold text-base px-8 py-3 bg-brand-navy hover:bg-brand-navy-light text-white shadow-md hover:shadow-lg transition-all duration-200 transform active:scale-95 flex items-center gap-2 border border-brand-navy rounded-2xl cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 disabled:opacity-50">
                 <span wire:loading.remove wire:target="mettreAJourMotDePasse">Valider le changement</span>
                 <span wire:loading wire:target="mettreAJourMotDePasse">Validation...</span>
             </button>

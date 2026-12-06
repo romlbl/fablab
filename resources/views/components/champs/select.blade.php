@@ -31,12 +31,7 @@
         @keydown.escape.window="ouvert = false">
 
         <div class="flex min-h-[40px] flex-col items-stretch gap-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 transition focus-within:border-[#10203E]/40 focus-within:bg-white focus-within:ring-4 focus-within:ring-[#10203E]/10 hover:border-slate-300">
-            <button
-                x-ref="bouton"
-                type="button"
-                @click="ouvert = !ouvert"
-                @keydown.backspace="if (ids.length) retirer(ids[ids.length - 1])"
-                :aria-expanded="ouvert"
+            <button x-ref="bouton" type="button"@click="ouvert = !ouvert" @keydown.backspace="if (ids.length) retirer(ids[ids.length - 1])"
                 class="flex w-full items-center justify-between gap-2 text-left outline-none focus:ring-0 hover:cursor-pointer">
                 <span class="min-w-0 truncate text-sm leading-5 font-normal text-slate-400">
                     {{ $placeholder ?: ($libelle ?: 'Sélectionner une option') }}

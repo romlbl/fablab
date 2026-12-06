@@ -24,14 +24,9 @@
 
     <div class="relative flex items-center w-full h-5">
         <div class="absolute w-full h-1.5 bg-slate-200 rounded-full"></div>
-        <div class="absolute h-1.5 bg-[#10203E] rounded-full"
-             :style="`left: ${pourcentMin}%; width: ${pourcentMax - pourcentMin}%`"></div>
+        <div class="absolute h-1.5 bg-[#10203E] rounded-full" :style="`left: ${pourcentMin}%; width: ${pourcentMax - pourcentMin}%`"></div>
 
-        <input type="range" min="0" :max="plafond" step="1"
-               x-model.number="min"
-               @input="if (min > max) min = max"
-               @change="changerMin()"
-               :class="min > plafond - 10 ? 'z-30' : 'z-10'"
+        <input type="range" min="0" :max="plafond" step="1" x-model.number="min" @input="if (min > max) min = max" @change="changerMin()" :class="min > plafond - 10 ? 'z-30' : 'z-10'"
                class="absolute w-full appearance-none bg-transparent pointer-events-none
                       [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none
                       [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full
@@ -40,10 +35,7 @@
                       [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full
                       [&::-moz-range-thumb]:bg-[#10203E] [&::-moz-range-thumb]:cursor-pointer">
 
-        <input type="range" min="0" :max="plafond" step="1"
-               x-model.number="max"
-               @input="if (max < min) max = min"
-               @change="changerMax()"
+        <input type="range" min="0" :max="plafond" step="1" x-model.number="max" @input="if (max < min) max = min"  @change="changerMax()"
                class="absolute w-full z-20 appearance-none bg-transparent pointer-events-none
                       [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none
                       [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full

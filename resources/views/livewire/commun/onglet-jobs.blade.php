@@ -5,7 +5,7 @@ x-data="{ modalFiltres: false, modalExport : false, modalAjout : false }"
 @fermer-ajout.window="modalAjout = false" 
 @keydown.escape.window="modalFiltres = false, modalExport = false, modalAjout = false">
 
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
         <button type="button" @click="modalFiltres = true" class="flex-1 m-2 md:flex-none inline-flex items-center justify-center space-x-1.5 px-3.5 py-2.5 md:py-2 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:cursor-pointer transition-colors shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10203E]">
             <x-icones.filtrer class=" h-4 w-4" />
             <span>Trier</span>

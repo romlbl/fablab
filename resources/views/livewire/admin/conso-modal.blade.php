@@ -83,8 +83,7 @@
                 suggestionNom: this.saisie[champ] || ''
             });
         }
-    }"
->
+    }">
     <div @click.self="$dispatch('fermer-ajout')" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 sm:p-6">
         <div class="my-auto flex h-[80dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]">
 
@@ -98,12 +97,7 @@
             <form id="{{ $uid }}-form" wire:submit="enregistrerConso" @keydown.enter.prevent class="custom-scroll flex-1 overflow-y-auto overscroll-contain p-5 font-body sm:p-8">
                 <div class="flex flex-col items-center gap-6 md:flex-row md:items-start">
                     <div class="w-40 shrink-0">
-                        <livewire:commun.champ-cropper-image
-                            ratio="2/3"
-                            folder="consommables"
-                            filename="couverture-conso"
-                            wire:model="cheminImage"
-                        />
+                        <livewire:commun.champ-cropper-image ratio="2/3" folder="consommables" filename="couverture-conso" wire:model="cheminImage"/>
                         @error('cheminImage')
                             <p class="{{ $aide }}">{{ $message }}</p>
                         @enderror
@@ -129,8 +123,7 @@
                         <!-- suggestion catégorie -->
                         <div class="relative" @click.outside="active === 'categorie' && (active = null)">
                             <label for="{{ $uid }}-categorie" class="{{ $etiquette }}">Catégorie</label>
-                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off"
-                                x-model="saisie.categorie"
+                            <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-categorie" autocomplete="off"  x-model="saisie.categorie"
                                 @focus="active = 'categorie'"
                                 @input="saisir('categorie', 'categories', $event.target.value)"
                                 @keydown.enter="choisirPremier($event, 'categorie', 'categories')"
@@ -157,8 +150,7 @@
                             <!-- suggestion unité -->
                             <div class="relative" @click.outside="active === 'unite' && (active = null)">
                                 <label for="{{ $uid }}-unite" class="{{ $etiquette }}">Unité</label>
-                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-unite" autocomplete="off"
-                                    x-model="saisie.unite"
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-unite" autocomplete="off" x-model="saisie.unite"
                                     @focus="active = 'unite'"
                                     @input="saisir('unite', 'unites', $event.target.value)"
                                     @keydown.enter="choisirPremier($event, 'unite', 'unites')"
@@ -184,8 +176,7 @@
                             <!-- suggestion fournisseur -->
                             <div class="relative" @click.outside="active === 'fournisseur' && (active = null)">
                                 <label for="{{ $uid }}-fournisseur" class="{{ $etiquette }}">Fournisseur</label>
-                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-fournisseur" autocomplete="off"
-                                    x-model="saisie.fournisseur"
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-fournisseur" autocomplete="off" x-model="saisie.fournisseur"
                                     @focus="active = 'fournisseur'"
                                     @input="saisir('fournisseur', 'fournisseurs', $event.target.value)"
                                     @keydown.enter="choisirPremier($event, 'fournisseur', 'fournisseurs')"
@@ -213,8 +204,7 @@
                             <!-- suggestion format -->
                             <div class="relative" @click.outside="active === 'format' && (active = null)">
                                 <label for="{{ $uid }}-format" class="{{ $etiquette }}">Format</label>
-                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-format" autocomplete="off"
-                                    x-model="saisie.format"
+                                <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-format" autocomplete="off" x-model="saisie.format"
                                     @focus="active = 'format'"
                                     @input="saisir('format', 'formats', $event.target.value)"
                                     @keydown.enter="choisirPremier($event, 'format', 'formats')"
