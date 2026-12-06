@@ -4,7 +4,7 @@
     $etiquette = 'mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700 font-sans';
     $champ = 'w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#10203E] focus:bg-white focus:ring-2 focus:ring-[#10203E]/15';
     $champAuto = 'w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-[#10203E] focus:bg-white focus:ring-2 focus:ring-[#10203E]/15';
-    $boiteSuggestions = 'absolute left-0 right-0 z-50 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-card';
+    $boiteSuggestions = 'absolute left-0 right-0 z-[60] max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-card';
     $optionSuggestion = 'block w-full px-3.5 py-2.5 text-left text-sm text-slate-700 transition-colors sm:py-2 hover:bg-slate-50 hover:text-[#10203E] hover:cursor-pointer';
     $boutonAjoutRapide = 'flex w-full items-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-[#10203E] transition-colors sm:py-2 hover:bg-slate-100 hover:text-[#004e60] hover:cursor-pointer';
     $aide = 'mt-1 text-xs text-rose-600';
@@ -121,16 +121,19 @@
     }"
 >
     <div @click.self="$dispatch('fermer-ajout')" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 sm:p-6">
-        <div class="my-auto flex h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]">
+        <div
+            :class="active === 'type' ? 'overflow-visible' : 'overflow-hidden'"
+            class="relative my-auto flex h-[80dvh] w-full max-w-lg flex-col rounded-3xl border border-slate-200/90 bg-white shadow-modal sm:h-auto sm:max-h-[calc(100dvh-3rem)]"
+        >
 
-            <div class="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4 sm:px-8 sm:py-5">
+            <div class="relative z-10 flex items-center justify-between rounded-t-3xl border-b border-slate-100 bg-white px-6 py-4 sm:px-8 sm:py-5">
                 <h2 id="{{ $uid }}-titre" class="text-lg font-bold tracking-tight text-slate-900">{{ $titreModal }}</h2>
                 <button type="button" @click="$dispatch('fermer-ajout')" class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:cursor-pointer hover:text-slate-700 sm:mr-0 sm:h-9 sm:w-9">
                     <x-icones.close class="w-5 h-5" />
                 </button>
             </div>
 
-            <form id="{{ $uid }}-form" wire:submit="enregistrerCollab" @keydown.enter.prevent class="custom-scroll flex-1 overflow-y-auto overscroll-contain p-5 font-body sm:p-8">
+            <form id="{{ $uid }}-form" wire:submit="enregistrerCollab" @keydown.enter.prevent :class="active === 'type' ? 'overflow-visible' : 'overflow-y-auto'" class="custom-scroll relative z-10 flex-1 overscroll-contain p-5 font-body sm:p-8">
                 <div class="space-y-5">
                     <div>
                         <label for="{{ $uid }}-nom" class="{{ $etiquette }}">Nom</label>
@@ -141,7 +144,7 @@
                     </div>
 
                     <!-- suggestion type -->
-                    <div class="relative" @click.outside="active === 'type' && (active = null)">
+                    <div class="relative z-30" @click.outside="active === 'type' && (active = null)">
                         <label for="{{ $uid }}-type" class="{{ $etiquette }}">Type de collaborateur</label>
                         <input type="text" class="{{ $champAuto }}" id="{{ $uid }}-type" autocomplete="off"
                             x-model="saisie.type"
@@ -152,7 +155,7 @@
                         <p x-show="saisie.type.trim() && collab.type_id === null && active !== 'type'" x-cloak style="display: none;" class="{{ $aide }}">
                             Choisissez un type dans la liste ou ajoutez-en un.
                         </p>
-                        <div x-show="active === 'type'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
+                        <div x-show="active === 'type'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} z-50 top-full mt-1.5">
                             <template x-for="option in options(saisie.type)" :key="option.id">
                                 <button type="button" x-text="option.nom" @click="choisirType(option)" class="{{ $optionSuggestion }}"></button>
                             </template>
@@ -186,7 +189,7 @@
                 </div>
             </form>
 
-            <div class="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/80 px-6 py-4 sm:px-8">
+            <div class="flex items-center justify-end gap-3 rounded-b-3xl border-t border-slate-100 bg-slate-50/80 px-6 py-4 sm:px-8">
                 <button type="button" @click="$dispatch('fermer-ajout')" class="flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/60 hover:cursor-pointer hover:text-slate-900 sm:flex-none sm:py-2.5 sm:text-xs">
                     Annuler
                 </button>

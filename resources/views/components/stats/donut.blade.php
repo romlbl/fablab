@@ -4,6 +4,7 @@
     'segments' => [],
     'selecteurs' => [],
     'modele' => null,
+    'format' => 'temps',
 ])
 
 @php
@@ -11,6 +12,9 @@
     $rayon = 48;
     $circonference = 2 * pi() * $rayon;
     $decalageCumule = 0;
+
+    $formater = fn ($v) => \App\Services\BilanDonnees::formater($v, $format);
+
 @endphp
 
 <article class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card flex flex-col justify-between hover:shadow-card-hover transition-all duration-300">
@@ -35,7 +39,7 @@
                 @endif
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span class="text-xl text-slate-900">{{ $total ? sprintf('%02dh %02dm', intdiv($total, 60), $total % 60) : '00h 00m' }}</span>
+                <span class="text-xl text-slate-900">{{ $formater($total) }}</span>
             </div>
         </div>
         <ul class="h-fit max-h-30 overflow-y-auto space-y-2 pr-1 text-sm flex-1">
@@ -46,7 +50,7 @@
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $segment['color'] }}"></span>
                         {{ $segment['label'] ?? '' }}
                     </span>
-                    <span class="text-slate-900 whitespace-nowrap">{{ ($segment['value'] ?? 0) ? sprintf('%02dh %02dm', intdiv($segment['value'], 60), $segment['value'] % 60) : '00h 00m' }} ( {{ $somme > 0 ? round((($segment['value'] ?? 0) / $somme) * 100) : 0 }}% )</span>
+                    <span class="text-slate-900 whitespace-nowrap">{{ $formater($segment['value'] ?? 0) }} ( {{ $somme > 0 ? round((($segment['value'] ?? 0) / $somme) * 100) : 0 }}% )</span>
                 </li>
             @endforeach
         </ul>

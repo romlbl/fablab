@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Types_Client;
+use App\Models\Types_client;
 use App\Models\Projets;
 use App\Models\Jobs;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

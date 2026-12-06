@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BilanPdfController;
 
 Route::middleware('admin')
     ->prefix('admin')
@@ -19,4 +20,5 @@ Route::middleware('admin')
         Route::view('/collabs', 'pages.admin.collabs')->name('collabs');
         Route::view('/clients', 'pages.admin.clients')->name('clients');
         Route::view('/bilan', 'pages.admin.bilan')->name('bilan');
+        Route::get('/bilan/pdf', BilanPdfController::class)->name('bilan.pdf');
     });
