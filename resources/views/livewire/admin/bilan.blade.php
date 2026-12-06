@@ -1,12 +1,12 @@
 @php($b = $this->bilan)
 
 <main class="flex flex-col gap-6">
-
+ 
     <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Bilan des admins</h2>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Bilan</h2>
         <div class="flex flex-col sm:flex-row sm:items-end gap-3 w-full md:w-auto">
             <div class="w-full md:w-72">
-                <x-champs.periode prefixe="periode" />
+                <x-champs.periode prefixe="periode" mode="bilan" />
             </div>
             <a href="{{ route('admin.bilan.pdf', ['debut' => $periode['dateDebut'], 'fin' => $periode['dateFin']]) }}" class="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#10203E] hover:bg-[#004e60] shadow-sm transition-all active:scale-95">
                 <x-icones.telecharger class="w-4 h-4" />

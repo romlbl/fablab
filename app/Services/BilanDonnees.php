@@ -348,7 +348,7 @@ class BilanDonnees
 
     public function kpis(): array
     {
-        $statuts = collect($this->nbJobsParStatut())->map(fn ($n, $s) => $n . ' ' . $s)->implode(' · ');
+        $statuts = collect($this->nbJobsParStatut())->map(fn ($n, $s) => $n . ' ' . $s)->implode(' - ');
 
         return [
             ['titre' => 'Temps conception', 'valeur' => self::formaterTemps($this->tempsConception()), 'detail' => null],
@@ -378,9 +378,9 @@ class BilanDonnees
     {
         return [
             ['titre' => 'Évolution du temps', 'format' => 'temps', 'couleur' => '#00b1d8', 'donnees' => $this->barresEvolution()],
-            ['titre' => 'Valorisation par projet (top 10)', 'format' => 'euro', 'couleur' => '#10203E', 'donnees' => $this->barresValorisationProjets()],
-            ['titre' => 'Heures par client (top 10)', 'format' => 'temps', 'couleur' => '#5BADCB', 'donnees' => $this->barresHeuresClients()],
-            ['titre' => 'Consommables (top 10 par coût)', 'format' => 'euro', 'couleur' => '#E1AE17', 'donnees' => $this->barresConsommables()],
+            ['titre' => 'Top valorisation par projet ', 'format' => 'euro', 'couleur' => '#10203E', 'donnees' => $this->barresValorisationProjets()],
+            ['titre' => 'Top heures par client', 'format' => 'temps', 'couleur' => '#5BADCB', 'donnees' => $this->barresHeuresClients()],
+            ['titre' => 'Top consommables', 'format' => 'euro', 'couleur' => '#E1AE17', 'donnees' => $this->barresConsommables()],
         ];
     }
 

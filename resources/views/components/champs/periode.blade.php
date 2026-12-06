@@ -1,4 +1,4 @@
-@props(['prefixe'])
+@props(['prefixe', 'mode' => 'default'])
 
 <div {{ $attributes->merge(['class' => 'flex flex-col gap-1.5 w-full']) }}>
     <span class="text-xs font-semibold text-slate-600">Période</span>
@@ -89,6 +89,15 @@
                     debut = new Date(auj.getFullYear(), auj.getMonth(), 1);
                     fin = new Date(auj.getFullYear(), auj.getMonth() + 1, 0);
                 }
+                else if (valeur === 'trimestre') {
+                    debut = new Date(auj.getFullYear(), auj.getMonth() - 3, 1);
+                    debut.setDate(Math.min(auj.getDate(), new Date(debut.getFullYear(), debut.getMonth() + 1, 0).getDate()));
+                    fin = new Date(auj);
+                }
+                else if (valeur === 'annee') {
+                    debut = new Date(auj.getFullYear(), 0, 1);
+                    fin = new Date(auj);
+                }
                 this.dateDebut = this.versIso(debut);
                 this.dateFin = this.versIso(fin);
                 this.curseur = new Date(debut.getFullYear(), debut.getMonth(), 1);
@@ -156,9 +165,16 @@
                 </div>
 
                 <div class="mt-2 flex gap-1 border-t border-slate-100 pt-2">
-                    @foreach (['jour' => "Aujourd'hui", 'semaine' => 'Cette semaine', 'mois' => 'Ce mois-ci'] as $valeur => $libelle)
-                        <button type="button" @click="appliquerPredefinie('{{ $valeur }}')" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#10203E] hover:cursor-pointer">{{ $libelle }}</button>
-                    @endforeach
+                    @if ($mode === 'default' )
+                        @foreach (['jour' => "Aujourd'hui", 'semaine' => 'Cette semaine', 'mois' => 'Ce mois-ci'] as $valeur => $libelle)
+                            <button type="button" @click="appliquerPredefinie('{{ $valeur }}')" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#10203E] hover:cursor-pointer">{{ $libelle }}</button>
+                        @endforeach
+                    @elseif ($mode === 'bilan' )
+                         @foreach (['mois' => 'Ce mois-ci','trimestre' => 'Ce trimestre', 'annee' => 'Cette année'] as $valeur => $libelle)
+                            <button type="button" @click="appliquerPredefinie('{{ $valeur }}')" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#10203E] hover:cursor-pointer">{{ $libelle }}</button>
+                        @endforeach                       
+                    @endif
+
                 </div>
             </div>
         </template>
