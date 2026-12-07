@@ -34,7 +34,7 @@
                                 <span class="{{ $jobConsommable->quantite ? 'text-slate-800' : 'text-slate-400' }} whitespace-nowrap"> {{$jobConsommable->quantite ? $jobConsommable->quantite . $jobConsommable->consommable->uniteObjet->unite : 'Aucun'}}</span>
                             </div>
                             @if ($voir('prix'))
-                                <span class="{{ $jobConsommable->cout_tot ? 'text-slate-800' : 'text-slate-400' }} whitespace-nowrap ml-5"> {{$jobConsommable->cout_tot ? $jobConsommable->cout_tot . '€' : 'Aucun'}}</span>
+                                <span class="{{ $jobConsommable->cout_tot ? 'text-slate-800' : 'text-slate-400' }} whitespace-nowrap ml-5"> {{$jobConsommable->cout_tot ? number_format($jobConsommable->cout_tot, 2, ',', '') . '€' : ''}}</span>
                             @endif
                         </div>
                     @empty

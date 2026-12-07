@@ -13,7 +13,7 @@ export default defineConfig({
     server: {
         host: '0.0.0.0',
         hmr: {
-            host: '192.168.1.131',
+            host: '192.168.1.131',//10.17.160.232
         },
     },
 });

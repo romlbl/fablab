@@ -48,7 +48,13 @@ class BilanDonnees
         return $this->minutes($this->jobs->whereNotNull('id_machine'));
     }
 
-    public function nbJobs(){
+    public function nbJobs($type="tout"){
+        if($type === "machine") {
+            return $this->jobs->whereNotNull('id_machine')->count();
+        }
+        if($type === "conception") {
+            return $this->jobs->whereNull('id_machine')->count();
+        }
         return $this->jobs->count();
     }
 
@@ -76,10 +82,12 @@ class BilanDonnees
         return $this->nbJobs() > 0 ? round($this->nbArretes() / $this->nbJobs() * 100, 1) : 0;
     }
 
-    public function dureeMoyenne() {
-        return $this->nbJobs() > 0
-            ? intdiv($this->tempsConception() + $this->tempsMachines(), $this->nbJobs())
-            : 0;
+    public function dureeMoyenneMachine() {
+        return $this->nbJobs("machine") > 0 ? intdiv($this->tempsMachines(), $this->nbJobs("machine")) : 0;
+    }
+
+    public function dureeMoyenneConception() {
+        return $this->nbJobs("conception") > 0 ? intdiv($this->tempsConception(), $this->nbJobs("conception")) : 0;
     }
 
     private array $couleursDispo = [
@@ -297,47 +305,122 @@ class BilanDonnees
             ->values()->all();
     }
 
-    public function kpis() {
+    private function kpi(string $titre, $valeur, ?string $detail = null): array
+    {
+        return compact('titre', 'valeur', 'detail');
+    }
+
+    private function donut(string $titre, string $format, array $donnees): array
+    {
+        return compact('titre', 'format', 'donnees');
+    }
+
+    private function histo(string $titre, string $format, string $couleur, array $donnees): array
+    {
+        return compact('titre', 'format', 'couleur', 'donnees');
+    }
+
+    private function tableau(string $titre, array $colonnes, array $lignes): array
+    {
+        return compact('titre', 'colonnes', 'lignes');
+    }
+
+
+    public function groupes(): array
+    {
         $statuts = collect($this->nbJobsParStatut())->map(fn ($n, $s) => $n . ' ' . $s)->implode(' - ');
 
         return [
-            ['titre' => 'Temps conception', 'valeur' => self::formaterTemps($this->tempsConception()), 'detail' => null],
-            ['titre' => 'Temps machines', 'valeur' => self::formaterTemps($this->tempsMachines()), 'detail' => null],
-            ['titre' => 'Jobs', 'valeur' => $this->nbJobs(), 'detail' => $statuts],
-            ['titre' => 'Valorisation', 'valeur' => self::formater($this->valorisation(), 'euro'), 'detail' => null],
-            ['titre' => 'Projets actifs', 'valeur' => $this->nbProjets(), 'detail' => null],
-            ['titre' => 'Clients actifs', 'valeur' => $this->nbClients(), 'detail' => null],
-            ['titre' => 'Jobs arrêtés', 'valeur' => $this->nbArretes(), 'detail' => $this->tauxArret() . ' % des jobs'],
-            ['titre' => 'Durée moyenne / job', 'valeur' => self::formaterTemps($this->dureeMoyenne()), 'detail' => null],
-        ];
-    }
-
-    public function donuts() {
-        return [
-            ['titre' => 'Temps par machine', 'format' => 'temps', 'donnees' => $this->donutParMachine()],
-            ['titre' => 'Temps par catégorie de machine', 'format' => 'temps', 'donnees' => $this->donutParCategorieMachine()],
-            ['titre' => 'Temps conception', 'format' => 'temps', 'donnees' => $this->donutConception()],
-            ['titre' => 'Jobs par statut', 'format' => 'nombre', 'donnees' => $this->donutStatuts()],
-            ['titre' => 'Temps par type de client', 'format' => 'temps', 'donnees' => $this->donutTypesClients()],
-            ['titre' => 'Coût consommables', 'format' => 'euro', 'donnees' => $this->donutCoutCategories()],
-        ];
-    }
-
-    public function histogrammes() {
-        return [
-            ['titre' => 'Évolution du temps', 'format' => 'temps', 'couleur' => '#00b1d8', 'donnees' => $this->barresEvolution()],
-            ['titre' => 'Top valorisation par projet ', 'format' => 'euro', 'couleur' => '#10203E', 'donnees' => $this->barresValorisationProjets()],
-            ['titre' => 'Top heures par client', 'format' => 'temps', 'couleur' => '#5BADCB', 'donnees' => $this->barresHeuresClients()],
-            ['titre' => 'Top consommables', 'format' => 'euro', 'couleur' => '#E1AE17', 'donnees' => $this->barresConsommables()],
-        ];
-    }
-
-    public function tableaux() {
-        return [
-            ['titre' => 'Par machine', 'colonnes' => ['Machine', 'Jobs', 'Temps', 'Consommables'], 'lignes' => $this->tableMachines()],
-            ['titre' => 'Par projet', 'colonnes' => ['Projet', 'Client', 'Jobs', 'Temps', 'Valorisation'], 'lignes' => $this->tableProjets()],
-            ['titre' => 'Par consommable', 'colonnes' => ['Consommable', 'Catégorie', 'Quantité', 'Coût'], 'lignes' => $this->tableConsommables()],
-            ['titre' => 'Jobs arrêtés', 'colonnes' => ['Description', 'Projet', 'Machine / catégorie', 'Début', 'Durée', 'Opérateur'], 'lignes' => $this->tableArretes()],
+            [
+                'id' => 'ensemble',
+                'titre' => "Vue d'ensemble",
+                'kpis' => [
+                    $this->kpi('Jobs', $this->nbJobs()),
+                    $this->kpi('Temps total', self::formaterTemps($this->tempsConception() + $this->tempsMachines())),
+                    $this->kpi('Durée moyenne / job machine', self::formaterTemps($this->dureeMoyenneMachine())),
+                    $this->kpi('Durée moyenne / job conception', self::formaterTemps($this->dureeMoyenneConception())),
+                ],
+                'donuts' => [
+                    $this->donut('Jobs par statut', 'nombre', $this->donutStatuts()),
+                ],
+                'histogrammes' => [
+                    $this->histo('Temps par période', 'temps', '#00b1d8', $this->barresEvolution()),
+                ],
+                'tableaux' => [],
+            ],
+            [
+                'id' => 'machines',
+                'titre' => 'Machines',
+                'kpis' => [
+                    $this->kpi('Temps machines', self::formaterTemps($this->tempsMachines())),
+                ],
+                'donuts' => [
+                    $this->donut('Temps par machine', 'temps', $this->donutParMachine()),
+                    $this->donut('Temps par catégorie de machine', 'temps', $this->donutParCategorieMachine()),
+                ],
+                'histogrammes' => [],
+                'tableaux' => [
+                    $this->tableau('Par machine', ['Machine', 'Jobs', 'Temps', 'Consommables'], $this->tableMachines()),
+                ],
+            ],
+            [
+                'id' => 'conception',
+                'titre' => 'Conception',
+                'kpis' => [
+                    $this->kpi('Temps conception', self::formaterTemps($this->tempsConception())),
+                ],
+                'donuts' => [
+                    $this->donut('Temps conception', 'temps', $this->donutConception()),
+                ],
+                'histogrammes' => [],
+                'tableaux' => [],
+            ],
+            [
+                'id' => 'projets',
+                'titre' => 'Projets et clients',
+                'kpis' => [
+                    $this->kpi('Projets actifs', $this->nbProjets()),
+                    $this->kpi('Clients actifs', $this->nbClients()),
+                ],
+                'donuts' => [
+                    $this->donut('Temps par type de client', 'temps', $this->donutTypesClients()),
+                ],
+                'histogrammes' => [
+                    $this->histo('Top valorisation par projet', 'euro', '#10203E', $this->barresValorisationProjets()),
+                    $this->histo('Top heures par client ', 'temps', '#5BADCB', $this->barresHeuresClients()),
+                ],
+                'tableaux' => [
+                    $this->tableau('Par projet', ['Projet', 'Client', 'Jobs', 'Temps', 'Valorisation'], $this->tableProjets()),
+                ],
+            ],
+            [
+                'id' => 'consommables',
+                'titre' => 'Consommables',
+                'kpis' => [
+                    $this->kpi('Valorisation', self::formater($this->valorisation(), 'euro')),
+                ],
+                'donuts' => [
+                    $this->donut('Coût consommables', 'euro', $this->donutCoutCategories()),
+                ],
+                'histogrammes' => [
+                    $this->histo('Top Consommables ', 'euro', '#E1AE17', $this->barresConsommables()),
+                ],
+                'tableaux' => [
+                    $this->tableau('Par consommable', ['Consommable', 'Catégorie', 'Quantité', 'Coût'], $this->tableConsommables()),
+                ],
+            ],
+           /* [
+                'id' => 'arrets',
+                'titre' => "Suivi des arrêts",
+                'kpis' => [
+                    $this->kpi('Jobs arrêtés', $this->nbArretes(), $this->tauxArret() . ' % des jobs'),
+                ],
+                'donuts' => [],
+                'histogrammes' => [],
+                'tableaux' => [
+                    $this->tableau('Jobs arrêtés', ['Description', 'Projet', 'Machine / catégorie', 'Début', 'Durée', 'Opérateur'], $this->tableArretes()),
+                ],
+            ],*/
         ];
     }
 

@@ -30,14 +30,14 @@
 
         <div class="h-16 max-h-16 overflow-y-auto custom-scroll space-y-1.5 bg-slate-50/70 rounded-xl p-2.5 border border-slate-100">
             @forelse ($client->projets as $projet)
-                <div class="flex items-center justify-between gap-3 text-xs leading-5">
+                <a href="{{ route('admin.projets.show', $projet) }}" class="flex items-center justify-between gap-3 text-xs leading-5">
                     <span class="text-slate-800 font-medium truncate">
                         {{ $projet->nom }}
                     </span>
                     <span class="text-slate-900 font-semibold whitespace-nowrap shrink-0">
                         {{$projet->valorisation() }}€
                     </span>
-                </div>
+</a>
             @empty
                 <p class="text-xs text-slate-400 italic leading-5">Aucun projet</p>
             @endforelse

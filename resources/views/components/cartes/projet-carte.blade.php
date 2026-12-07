@@ -1,7 +1,7 @@
 @props(['projet', 'modifiable' => false, 'mode' => 'carte'])
 
 @php
-    $estLigne = $mode === 'ligne';
+    $estLigne = $mode === 'ligne'; 
     $urlProjet = session('auth_role') === 'admin' ? route('admin.projets.show', $projet): route('client.projets.show', $projet);
     $aImage = !empty($projet->chemin_image);
     $peutModifier = session('auth_role') === 'admin' && $modifiable;
