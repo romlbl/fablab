@@ -16,9 +16,9 @@ return new class extends Migration
             $table->string('chemin_image')->nullable();
             $table->foreignId('id_categorie')->constrained('categories')->restrictOnDelete();
             $table->foreignId('id_unite')->constrained('unites')->restrictOnDelete();
-            $table->foreignId('id_fournisseur')->constrained('fournisseurs')->restrictOnDelete();
+            $table->foreignId('id_fournisseur')->nullable();
             $table->decimal('prix_unite', 10, 4)->nullable();
-            $table->foreignId('id_format')->constrained('formats')->restrictOnDelete()->nullable();
+            $table->foreignId('id_format')->nullable()->constrained('formats')->restrictOnDelete();
             $table->timestamp('date_creation')->useCurrent();
             $table->timestamp('date_archive')->nullable();
             $table->timestamps();

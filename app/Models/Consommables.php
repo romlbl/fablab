@@ -51,7 +51,7 @@ class Consommables extends Model
 
     public function fournisseur(): BelongsTo
     {
-        return $this->belongsTo(Fournisseurs::class, 'fournisseur');
+        return $this->belongsTo(Fournisseurs::class, 'id_fournisseur')->withDefault();
     }
 
     public function uniteObjet(): BelongsTo

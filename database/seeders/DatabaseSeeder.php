@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
         foreach (['Bobine', 'Plaque', 'Rouleau', 'Flacon'] as $f) {
             $this->format[$f] = $this->ajouter('formats', ['nom' => $f]);
         }
-        foreach (['contrat etudiant', 'permanent'] as $tc) {
+        foreach (['contrat etudiant', 'responsable'] as $tc) {
             $this->typeCollab[$tc] = $this->ajouter('type_collabs', ['nom' => $tc]);
         }
         foreach (['PO', 'interne', 'externe'] as $t) {
@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
         foreach (['projet ouvert', 'interne', 'externe'] as $c) {
             $this->catProjet[$c] = $this->ajouter('categories_projets', ['nom' => $c]);
         }
-        foreach (['Impression 3D FDM', 'Découpe laser', 'CNC routeur', 'Imprimante vinyle', 'Scanner', 'Impression 3D résine'] as $c) {
+        foreach (['Impression 3D FDM', 'Découpe laser', 'CNC', 'Imprimante vinyle', 'Scanner', 'Impression 3D SLA'] as $c) {
             $this->cat[$c] = $this->ajouter('categories', ['nom' => $c, 'type' => 'machine']);
         }
         foreach (['CAO', 'MO'] as $c) {
@@ -74,7 +74,7 @@ class DatabaseSeeder extends Seeder
     {
         $liste = [
             'Romain' => 'contrat etudiant',
-            'Hadrien' => null,
+            'Hadrien' => 'responsable',
             'Jorge' => null,
             'Sylvain' => null,
             'Fabrice' => null,
@@ -100,7 +100,7 @@ class DatabaseSeeder extends Seeder
             'CNC routeur' => ['CHARLY'],
             'Imprimante vinyle' => ['BN20A'],
             'Scanner' => ['FARO'],
-            'Impression 3D résine' => ['FORMLABS'],
+            'Impression 3D SLA' => ['FORMLABS'],
         ];
 
         foreach ($liste as $categorie => $noms) {
@@ -134,7 +134,7 @@ class DatabaseSeeder extends Seeder
             'Imprimante vinyle' => ['m', 'Rouleau', [
                 ['Stickers', 10],
             ]],
-            'Impression 3D résine' => ['g', 'Flacon', [
+            'Impression 3D SLA' => ['g', 'Flacon', [
                 ['Résine grise', 0.20],
             ]],
         ];
@@ -186,8 +186,8 @@ class DatabaseSeeder extends Seeder
         $po = [
             1 => 'Maison autonome',
             2 => 'Resin Less',
-            3 => "Handvers: Réalité virtuelle pour l'entrainement d'un gardien de Handball",
-            4 => 'La biodiversité à l\'école',
+            12 => "Handvers: Réalité virtuelle pour l'entrainement d'un gardien de Handball",
+            20 => 'La biodiversité à l\'école',
         ];
 
         // un po = un client (type PO) + un projet du même nom
@@ -225,36 +225,42 @@ class DatabaseSeeder extends Seeder
         $j = fn (int $jours, int $h) => now()->subDays($jours)->setTime($h, 0);
 
         $this->job(['statut' => 'terminé', 'operateur' => 'Hadrien', 'machine' => 'FORMLABS', 'projet' => 'Resin Less',
-            'description' => 'Tirage des pièces de test', 'debut' => $j(10, 9), 'minutes' => 240], ['Résine grise' => 85]);
+            'description' => 'impression pièces test', 'debut' => $j(10, 9), 'minutes' => 240], ['Résine grise' => 85]);
 
         $this->job(['statut' => 'terminé', 'operateur' => 'Jorge', 'categorie' => 'CAO', 'projet' => 'Resin Less',
-            'description' => 'Modélisation du support', 'debut' => $j(11, 14), 'minutes' => 210]);
+            'description' => 'modélisation support', 'debut' => $j(11, 14), 'minutes' => 210]);
 
         $this->job(['statut' => 'terminé', 'operateur' => 'Sylvain', 'machine' => 'Anycubic Kobra 2 max 1', 'projet' => 'Resin Less',
-            'description' => 'Impression du bâti', 'debut' => $j(8, 10), 'minutes' => 330], ['PLA' => 210]);
+            'description' => 'impression 3D', 'debut' => $j(8, 10), 'minutes' => 330], ['PLA' => 210]);
 
         $this->job(['statut' => 'terminé', 'operateur' => 'Sylvain', 'categorie' => 'MO', 'projet' => 'Handvers: Réalité virtuelle pour l\'entrainement d\'un gardien de Handball',
-            'description' => 'Assemblage du prototype', 'debut' => $j(6, 13), 'minutes' => 120]);
+            'description' => 'assemblage', 'debut' => $j(6, 13), 'minutes' => 120]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Sylvain', 'machine' => 'Anycubic Kobra 2 max 1', 'projet' => 'Resin Less',
+            'description' => 'impression test', 'debut' => $j(8, 10), 'minutes' => 330], ['PLA' => 210]);
+
+        $this->job(['statut' => 'terminé', 'operateur' => 'Sylvain', 'categorie' => 'MO', 'projet' => 'Handvers: Réalité virtuelle pour l\'entrainement d\'un gardien de Handball',
+            'description' => 'assemblage autre', 'debut' => $j(6, 13), 'minutes' => 120]);
 
         $this->job(['statut' => 'terminé', 'operateur' => 'Jorge', 'categorie' => 'CAO', 'projet' => 'Musée de la Chartreuse|Animation plan relief',
-            'description' => 'Modélisation des maquettes', 'debut' => $j(5, 9), 'minutes' => 300]);
+            'description' => 'modélisation maquettes', 'debut' => $j(5, 9), 'minutes' => 300]);
 
         $this->job(['statut' => 'terminé', 'operateur' => 'Romain', 'machine' => 'FARO', 'client' => 'Ingersoll',
-            'description' => 'Scan pièce', 'debut' => $j(4, 15), 'minutes' => 45]);
+            'description' => 'scan pièce', 'debut' => $j(4, 15), 'minutes' => 45]);
 
         $this->job(['statut' => 'arrêté', 'operateur' => 'Hadrien', 'machine' => 'ZORTRAX_M300', 'projet' => 'CHU Lille|Poches',
-            'description' => 'Impression interrompue', 'debut' => $j(3, 11), 'minutes' => 90], ['ABS' => 60]);
+            'description' => 'impression stop', 'debut' => $j(3, 11), 'minutes' => 90], ['ABS' => 60]);
 
         // en cours : début il y a 1h, fin dans 1h
         $this->job(['statut' => 'en cours', 'operateur' => 'Fabrice', 'machine' => 'TROTEC', 'projet' => 'Maison autonome',
-            'description' => 'Découpe des panneaux', 'debut' => now()->subHour(), 'minutes' => 120], ['MDF 3' => 0.5]);
+            'description' => 'découpe panneaux', 'debut' => now()->subHour(), 'minutes' => 120], ['MDF 3' => 0.5]);
 
         // futurs
         $this->job(['statut' => 'validé', 'operateur' => 'Hadrien', 'machine' => 'Bambulab X2d', 'projet' => 'CHU Lille|Fractionneur',
-            'description' => 'Impression des boîtiers', 'debut' => now()->addDay()->setTime(9, 0), 'minutes' => 360], ['PETG' => 320]);
+            'description' => 'impression boites', 'debut' => now()->addDay()->setTime(9, 0), 'minutes' => 360], ['PETG' => 320]);
 
         $this->job(['statut' => 'en attente', 'operateur' => 'Fabrice', 'machine' => 'CHARLY', 'projet' => 'Mairie|Jeux échecs',
-            'description' => 'Fraisage des plateaux', 'debut' => now()->addDays(2)->setTime(14, 0), 'minutes' => 180], ['Okoumé 15' => 0.4]);
+            'description' => 'fraisage', 'debut' => now()->addDays(2)->setTime(14, 0), 'minutes' => 180], ['Okoumé 15' => 0.4]);
     }
 
     private function job(array $j, array $consos = []): void

@@ -6,6 +6,7 @@ use App\Models\Fournisseurs;
 use App\Models\Unites;
 use App\Models\Type_collab;
 use App\Models\Types_client;
+use App\Models\Format;
 
 return [
     'categorie_projet' => [

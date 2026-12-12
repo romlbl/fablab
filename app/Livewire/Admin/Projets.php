@@ -44,7 +44,7 @@ class Projets extends Component
 
         if ($projet->date_archive === null) {
             $projet->date_archive = now();
-            if ( Storage::disk('public')->exists($projet->chemin_image )) {
+            if ( $projet->chemin_image && Storage::disk('public')->exists($projet->chemin_image )) {
                 Storage::disk('public')->delete($projet->chemin_image );
             }
             $projet->chemin_image = null;

@@ -34,10 +34,6 @@ class MachineDetailModal extends Component
             'dateDebut' => $debut,
             'dateFin'   => $fin,
         ];
-
-        if ($this->machine) {
-            $this->calculerHeures();
-        }
     }
     #[On('details-machine')]
     public function detailsMachine($idMachine){
@@ -52,7 +48,7 @@ class MachineDetailModal extends Component
         $this->filtres['machines'] = [$this->machine->id];
         $this->filtres['dateDebut'] = now()->subDays(7)->toDateString();
         $this->filtres['dateFin'] = now()->toDateString();
-        
+        $this->calculerHeures();
         $this->onglet = 'jobs';
         $this->periodeHeures = 'month';
         $this->ouverte = true;
@@ -69,6 +65,7 @@ class MachineDetailModal extends Component
     }
 
     public function calculerHeures(){ 
+
         if (! $this->machine) { 
             $this->heuresCalcul = 0;
             return;

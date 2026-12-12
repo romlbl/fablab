@@ -88,7 +88,7 @@ class MachineModal extends Component
     }
 
     #[On('option-rapide-ajoutee')]
-    public function onOptionRapideAjoutee($champ, i$id, $nom) {
+    public function onOptionRapideAjoutee($champ, $id, $nom) {
         $this->chargerSuggestions();
 
         $cleId = $champ . '_id';

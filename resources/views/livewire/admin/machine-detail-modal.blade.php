@@ -40,7 +40,7 @@
                                     <div>
                                         <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Heures de fonctionnement</p>
                                         <p class="mt-1 text-xl font-bold text-slate-700">
-                                            {{ $heuresCalcul }}h
+                                            {{ intdiv((int) $heuresCalcul, 60) }}h {{ (int) $heuresCalcul % 60 }}m
                                         </p>
                                     </div>
 

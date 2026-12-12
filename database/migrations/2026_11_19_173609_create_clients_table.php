@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('clients', function (Blueprint $table) {
             $table->id(); 
             $table->string('nom'); 
-            $table->foreignId('id_type_client')->constrained('types_clients')->restrictOnDelete();
+            $table->foreignId('id_type_client')->nullable()->constrained('types_clients')->restrictOnDelete();
             $table->string('code_acces_hash')->unique();
             $table->text('code_acces_chiffre');
             $table->timestamp('date_creation')->useCurrent(); 

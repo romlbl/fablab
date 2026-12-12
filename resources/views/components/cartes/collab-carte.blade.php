@@ -4,7 +4,7 @@
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
             <h2 class="break-words text-lg font-bold text-slate-900"> {{$collaborateur->nom}} </h2>
-            <p class="mt-1 text-sm font-medium text-[#10203E]">{{$collaborateur->typeContrat->nom}}</p>
+            <p class="mt-1 text-sm font-medium  text-slate-500">{{$collaborateur->typeContrat?->nom}}</p>
         </div>
         <button type="button" onclick="event.preventDefault(); event.stopPropagation();"  wire:click="archiverCollab({{$collaborateur->id}})"
                     class="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/95 backdrop-blur text-red-500 hover:text-red-400 hover:bg-slate-50 shadow-sm hover:cursor-pointer transition-colors">

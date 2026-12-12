@@ -40,16 +40,12 @@ class Machines extends Model
 
     //fonctions utiles
     public function consommablesPeriode($deb, $fin) {
-        $jobs = $this->jobs()
-            ->when($deb && $fin, function ($query) use ($deb, $fin) {
-                $query->where('debut', '<=', $fin)
-                    ->where('fin', '>=', $deb);
-            })
-            ->with([
+        $jobs = $this->jobs()->when($deb && $fin, function ($query) use ($deb, $fin) {
+                $query->where('debut', '<=', $fin)->where('fin', '>=', $deb);
+            })->with([
                 'jobConsommables.consommable.categorie',
                 'jobConsommables.consommable.uniteObjet',
-            ])
-            ->get();
+            ])->get();
 
         return $jobs
             ->flatMap(fn ($job) => $job->jobConsommables)
@@ -71,28 +67,18 @@ class Machines extends Model
     }
 
     public function heuresPeriode($deb, $fin) {
-        $query = $this->jobs()->whereNotNull('debut');
+        $jobs = $this->jobs()->when($deb && $fin, function ($query) use ($deb, $fin) {
+                $query->where('debut', '<=', $fin)->where('fin', '>=', $deb);
+            })->get();
 
-        if ($deb) {
-            $query->where('debut', '>=', Carbon::parse($deb)->startOfDay());
-        }
-
-        if ($fin) {
-            $query->where('debut', '<=', Carbon::parse($fin)->endOfDay());
-        }
-
-        $secondesTotales = $query->get(['debut', 'fin'])->sum(function ($job) {
+        $secondesTotales = $jobs->sum(function ($job) {
             $debut = Carbon::parse($job->debut);
             $finJob = $job->fin ? Carbon::parse($job->fin) : now();
 
-            if ($finJob->lessThanOrEqualTo($debut)) {
-                return 0;
-            }
-
-            return $debut->diffInSeconds($finJob);
+            return $debut->diffInMinutes($finJob);
         });
 
-        return round($secondesTotales / 3600, 2);
+        return $secondesTotales ;
     }
 
     //scopes

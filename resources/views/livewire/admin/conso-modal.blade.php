@@ -210,7 +210,7 @@
                                     @keydown.enter="choisirPremier($event, 'format', 'formats')"
                                     @keydown.escape="active = null">
                                 <p x-show="saisie.format.trim() && conso.format_id === null && active !== 'format'" x-cloak style="display: none;" class="{{ $aide }}">
-                                    Choisissez une valeur dans la liste ou ajoutez-en un.
+                                    Choisissez une option dans la liste ou ajoutez-en une.
                                 </p>
                                 <div x-show="active === 'format'" x-cloak style="display: none;" class="{{ $boiteSuggestions }} bottom-full mb-1.5">
                                     <template x-for="option in options('formats', saisie.format)" :key="option.id">

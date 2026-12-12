@@ -92,7 +92,7 @@ class ConsoModal extends Component
             'description'    => $conso->description ?? '',
             'categorie_id'   => $conso->id_categorie ?? $conso->categorie_id ?? null,
             'unite_id'       => $conso->id_unite ?? $conso->id_unit ?? $conso->unite_id ?? null,
-            'fournisseur_id' => $conso->fournisseur ?? $conso->fournisseur_id ?? null,
+            'fournisseur_id' => $conso->id_fournisseur ?? $conso->fournisseur_id ?? null,
             'format_id'      => $conso->id_format ?? $conso->format_id ?? null,
             'prix'           => $conso->prix_unite ?? $conso->prix ?? null,
         ];
@@ -107,7 +107,7 @@ class ConsoModal extends Component
         );
         $this->dispatch('conso-charge');
     }
-
+ 
     #[On('option-rapide-ajoutee')]
     public function onOptionRapideAjoutee($champ, $id, $nom) {
         $this->chargerSuggestions();
@@ -153,7 +153,7 @@ class ConsoModal extends Component
             'id_categorie' => $this->conso['categorie_id'],
             'chemin_image' => $this->cheminImage,
             'id_unite'     => $this->conso['unite_id'],
-            'fournisseur'  => $this->conso['fournisseur_id'],
+            'id_fournisseur'  => $this->conso['fournisseur_id'],
             'id_format'    => $this->conso['format_id'],
             'prix_unite'   => $this->conso['prix'],
         ];

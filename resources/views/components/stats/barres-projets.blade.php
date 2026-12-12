@@ -52,7 +52,7 @@
 
                     <div class="w-full max-w-10 rounded-t-lg transition-all duration-300" style="height: {{ $pourcentage }}%; background-color: {{ $barre['couleur'] }};"title="{{ $barre['nom'] }} : {{ $formaterValeur($barre['valeur']) }}" ></div>
 
-                    <span class="max-w-full mb-1.5 text-center text-xs font-medium text-slate-600" title="{{ $barre['nom'] }}">
+                    <span class="mb-1.5 h-12 max-w-full overflow-y-auto text-center text-xs font-medium leading-4 text-slate-600" title="{{ $barre['nom'] }}">
                         {{ $barre['nom'] }}
                     </span>
                 </div>

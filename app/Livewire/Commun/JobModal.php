@@ -192,10 +192,10 @@ class JobModal extends Component
             'client_id'     => $job->id_client,
             'operateur_id'  => $job->id_operateur ? $job->id_operateur : $this->idUser  ,
             'categorie_id'  => $job->id_machine ? null : $job->id_categorie,
-            'date_debut'    => $job->debut?->format('Y-m-d\TH:i') ?? now()->format('Y-m-d\TH:i'),
+            'date_debut'    => now()->format('Y-m-d\TH:i'),
             'duree_heures'  => intdiv($minutes, 60),
             'duree_minutes' => $minutes % 60,
-            'date_fin'      => $job->fin?->format('Y-m-d\TH:i') ?? now()->addMinutes($minutes)->format('Y-m-d\TH:i'),
+            'date_fin'      => now()->addMinutes($minutes)->format('Y-m-d\TH:i'),
             'consommables'  => $job->jobConsommables->map(fn ($ligne) => [
                 'id'       => $ligne->id_consommable,
                 'nom'      => $ligne->consommable->nom,
@@ -242,6 +242,7 @@ class JobModal extends Component
             'job.client_id.exists' => 'Le client sélectionné n\'existe pas.',
             'job.operateur_id.exists' => 'L\'opérateur sélectionné n\'existe pas.',
             'job.consommables.*.id.exists' => 'Le consommable sélectionné n\'existe pas.',
+            'job.consommables.*.quantite.gt' => 'La quantité doit être supérieure à 0.',
         ]);
 
         // catégorie d'un job machine = celle de la machine 
@@ -257,7 +258,7 @@ class JobModal extends Component
         $clientId = $estAdmin ? $this->job['client_id'] : $this->idUser;
         $operateurId = $estAdmin ? $this->job['operateur_id'] : null;
 
-        $debut = ! $estAdmin || ($mode === 'en cours' && $machine)? now(): Carbon::parse($this->job['date_debut']);
+        $debut = !$estAdmin || ($mode === 'en cours' && $machine)? now(): Carbon::parse($this->job['date_debut']);
 
         $projetId = $this->job['projet_id'];
         if ($projetId && ! $estAdmin) {
@@ -265,7 +266,7 @@ class JobModal extends Component
         }
 
         $minutes = ((int) ($this->job['duree_heures'] ?: 0) * 60) + (int) ($this->job['duree_minutes'] ?: 0);
-        if ($minutes > 0) {
+        if ($minutes > 0 && $machine) {
             $fin = $debut->copy()->addMinutes($minutes);
         } elseif ($estAdmin && $this->job['date_fin']) {
             $fin = Carbon::parse($this->job['date_fin']);

@@ -28,7 +28,7 @@ class OngletTemps extends Component
         $jobsParMachine = $this->projet->jobs()->get()->groupBy('id_machine');
         $this->infos = [];
 
-        //partie machines
+        //partie machines 
         foreach ($this->machines as $machine) {
             if ( $tri === []  || ($tri && in_array($machine->id_categorie, $tri))) {
                 $tempsTotal = $jobsParMachine
